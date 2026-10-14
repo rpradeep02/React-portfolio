@@ -126,7 +126,10 @@ const experiences = [
     points: [
       "Enhanced SalesLoft's Conversation Intelligence by improving how AI-processed meeting recordings and transcriptions are synced to the Salesforce. This included adding timestamps and summaries so that all conversation insights are easily accessible.",
       "Upgraded our Elixir and Erlang environments (Elixir from 1.15 to 1.16 and Erlang from 23 to 24) to ensure a more stable and efficient system.",
+      "Enhanced OAuth integrations across Salesforce, Dynamics, and HubSpot with Redis mutex locking, token introspection, and authentication flow improvements",
+      "Implemented Salesforce External Client App (ECA) integration for secure OAuth-based connectivity.",
       "Implemented Turnpike in our Elixir repository, enabling the use of Kafka messages to streamline CRM activity syncing, including support for custom objects.",
+      "Earned the Claude Certified Architect - Foundations certification, strengthening AI-assisted software architecture expertise",
       "Developed a public Polar endpoint aggregating CRM entities such as opportunities, accounts, and leads, ensuring faster, more reliable syncing between SalesLoft and external CRM platforms.",
       "Improved error handling and observability within our CRM sync processes, increasing system resilience and data accuracy for users managing high-volume integrations.",
     ],

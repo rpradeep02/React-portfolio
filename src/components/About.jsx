@@ -50,7 +50,7 @@ const About = () => {
         variants={fadeIn("", "", 0.1, 1)}
         className='mt-4 text-secondary text-[17px] max-w-3xl leading-[30px]'
       >
-        As a Backend developer with 5 years of experience in Ruby on Rails, React, and Ruby, I am adept at
+        As a Backend developer with 6+ years of experience in Ruby on Rails, React, and Ruby, I am adept at
         translating complex requirements into scalable code. I strive to create exceptional User Experience through
         high-quality code and aim to foster this ethos within the team.
     </motion.p>
