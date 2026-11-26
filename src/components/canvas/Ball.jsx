@@ -9,6 +9,7 @@ import {
 } from "@react-three/drei";
 
 import CanvasLoader from "../Loader";
+import { useIsTouch } from "../../hooks/useMediaQuery";
 
 const Ball = (props) => {
   const [decal] = useTexture([props.imgUrl]);
@@ -38,14 +39,16 @@ const Ball = (props) => {
 };
 
 const BallCanvas = ({ icon }) => {
+  const isTouch = useIsTouch();
+
   return (
     <Canvas
+      className='canvas-pan-y'
       frameLoop='demand'
       dpr={[1, 2]}
-      gl={{ preserveDrawingBuffer: true }}
     >
       <Suspense fallback={<CanvasLoader />}>
-        <OrbitControls enableZoom={false} />
+        {!isTouch && <OrbitControls enableZoom={false} />}
         <Ball imgUrl={icon} />
       </Suspense>
 

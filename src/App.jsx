@@ -17,7 +17,7 @@ const App = () => {
         <Tech />
         <Works />
         {/* <Feedbacks /> */}
-        <div className="relative z-0"> 
+        <div className="relative z-0 pb-[env(safe-area-inset-bottom)]">
           <Contact />
           <StarsCanvas />
         </div>

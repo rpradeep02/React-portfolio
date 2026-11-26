@@ -1,8 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+/* Emit sm:/lg: classes here, so the custom media queries below can override them. */
+@tailwind variants;
 
 * {
   margin: 0;
@@ -13,18 +13,105 @@
   color-scheme: dark;
 }
 
-/* Mobile view media query */
-@media (max-width: 768px) {
-  .hello-text {
-    display: block;
-    text-align: center;
-  }
+/* Let finger drags scroll the page. !important beats the inline
+   `touch-action: none` that OrbitControls sets. */
+.canvas-pan-y,
+.canvas-pan-y * {
+  touch-action: pan-y !important;
 }
 
 .hash-span {
   margin-top: -100px;
   padding-bottom: 100px;
   display: block;
+}
+
+/* Safe areas (needs viewport-fit=cover in index.html) */
+.safe-x {
+  padding-left: max(1.5rem, env(safe-area-inset-left));
+  padding-right: max(1.5rem, env(safe-area-inset-right));
+}
+
+@media (min-width: 640px) {
+  .safe-x {
+    padding-left: max(4rem, env(safe-area-inset-left));
+    padding-right: max(4rem, env(safe-area-inset-right));
+  }
+}
+
+.site-nav {
+  padding-top: calc(1.25rem + env(safe-area-inset-top));
+  padding-bottom: 1.25rem;
+}
+
+/* Lite hero: clears the fixed nav */
+.hero-lite-body {
+  padding-top: calc(7rem + env(safe-area-inset-top));
+}
+
+/* Lite mode replacement for the 3D star field */
+.css-stars {
+  background-image: radial-gradient(1px 1px at 20px 30px, #f272c8, transparent),
+    radial-gradient(1px 1px at 90px 140px, #f272c8, transparent),
+    radial-gradient(1.5px 1.5px at 160px 60px, #f272c8, transparent),
+    radial-gradient(1px 1px at 130px 210px, #f272c8, transparent),
+    radial-gradient(1px 1px at 210px 180px, #f272c8, transparent);
+  background-size: 230px 250px;
+  opacity: 0.7;
+}
+
+/* Short screens, e.g. an iPhone in landscape (956 x 440). These sit after the
+   Tailwind utilities, so they override the large breakpoint sizes. */
+@media (max-height: 500px) {
+  .site-nav {
+    padding-top: calc(0.5rem + env(safe-area-inset-top));
+    padding-bottom: 0.5rem;
+  }
+
+  /* The open menu scrolls if it is taller than the screen. */
+  .mobile-menu {
+    max-height: calc(100svh - 5rem);
+    overflow-y: auto;
+  }
+
+  .hero-title {
+    font-size: 40px;
+    line-height: 1.15;
+  }
+
+  .hero-subtitle {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .hero-desktop-intro {
+    top: 80px;
+  }
+
+  /* Tighter stack, with a smaller image, so the whole hero fits one screen. */
+  .hero-lite-body {
+    gap: 0.5rem;
+    padding-top: calc(4.25rem + env(safe-area-inset-top));
+  }
+
+  .hero-image {
+    max-height: calc(100svh - 14.5rem);
+    object-fit: contain;
+  }
+
+  .hero-scroll-row {
+    padding: 0;
+  }
+
+  .hero-scroll {
+    margin: -0.75rem 0;
+    transform: scale(0.6);
+  }
+
+  /* The Earth fits below the nav. */
+  .earth-box {
+    height: calc(100svh - 5rem);
+  }
 }
 
 .black-gradient {
