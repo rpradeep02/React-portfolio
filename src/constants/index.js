@@ -1,33 +1,37 @@
 import {
-  mobile,
-  backend,
-  creator,
-  web,
-  javascript,
-  // typescript,
-  html,
-  ruby,
-  rails,
-  mysql,
-  rspec,
-  css,
-  reactjs,
-  tailwind,
-  git,
-  elasticsearch,
-  PostgresSQL,
+  crmIcon,
+  eventsIcon,
+  dataIcon,
+  authIcon,
   plansource,
   expense,
   gamehub,
   blog,
   quiz,
   contact,
-  // threejs,
   mountblue,
   solartis,
   csod,
   bounteous,
 } from "../assets";
+
+// Hero links and contact details. An empty value is hidden on the live site
+// (`npm run dev` shows it as a dashed placeholder).
+export const profile = {
+  // TODO(Pradeep): /resume does not exist yet and returns a 404 on Vercel. Until
+  // the resume page is built, either leave this empty or put a PDF in public/
+  // and point to it, for example "/resume.pdf".
+  resumeUrl: "/resume.pdf",
+  // Taken from your project links. Check it is the profile you want to show.
+  githubUrl: "https://github.com/rpradeep02",
+  // TODO(Pradeep): your LinkedIn profile URL.
+  linkedinUrl: "https://www.linkedin.com/in/pradeep-kumar-51602417b/",
+  // The address the contact form already showed when sending failed.
+  email: "rpradeep.kumar@outlook.com",
+  // TODO(Pradeep): the role you want and your location preference. Shown under
+  // the hero buttons once filled in.
+  openTo: "",
+};
 
 export const navLinks = [
   {
@@ -54,107 +58,98 @@ export const navLinks = [
 
 const services = [
   {
-    title: "Ruby on Rails",
-    icon: mobile,
+    title: "CRM integrations",
+    detail: "Salesforce, HubSpot, Dynamics",
+    icon: crmIcon,
   },
   {
-    title: "Ruby",
-    icon: creator,
+    title: "Event-driven systems",
+    detail: "Kafka, Elixir",
+    icon: eventsIcon,
   },
   {
-    title: "React",
-    icon: web,
+    title: "Rails APIs and data",
+    detail: "MySQL, PostgreSQL",
+    icon: dataIcon,
   },
   {
-    title: "Rspec",
-    icon: backend,
+    title: "Auth and SSO",
+    detail: "OAuth, token refresh",
+    icon: authIcon,
   },
- 
 ];
 
-const technologies = [
+// TODO(Pradeep): add Sidekiq, Docker or AWS only if you have used them for real.
+const skillGroups = [
   {
-    name: "Ruby",
-    icon: ruby,
+    category: "Languages",
+    skills: ["Ruby", "Elixir", "JavaScript"],
   },
   {
-    name: "Rails",
-    icon: rails,
+    category: "Frameworks",
+    skills: ["Ruby on Rails", "React"],
   },
   {
-    name: "React JS",
-    icon: reactjs,
+    category: "Data",
+    skills: ["MySQL", "PostgreSQL", "Redis", "Elasticsearch"],
   },
   {
-    name: "Rpsec",
-    icon: rspec,
+    category: "Messaging",
+    skills: ["Kafka"],
   },
   {
-    name: "MySQL",
-    icon: mysql,
+    category: "Integrations",
+    skills: ["Salesforce APIs", "HubSpot APIs", "Dynamics APIs"],
   },
   {
-    name: "ElasticSearch",
-    icon: elasticsearch,
+    category: "Testing and tools",
+    skills: ["RSpec", "Git"],
   },
-  {
-    name: "PostgresSQL",
-    icon: PostgresSQL,
-  },
-  {
-    name: "git",
-    icon: git,
-  },
-  {
-    name: "HTML 5",
-    icon: html,
-  },
-  {
-    name: "CSS 3",
-    icon: css,
-  },
-  {
-    name: "JavaScript",
-    icon: javascript,
-  },
-  {
-    name: "Tailwind CSS",
-    icon: tailwind,
-  },
-
 ];
 
+// Each role lists its three strongest points first.
+// TODO(Pradeep): the PlanSource dates match your resume. Check the other dates.
 const experiences = [
   {
+    // TODO(Pradeep): the hero and nav say "Senior Backend Engineer". Check that
+    // this title and company match your resume.
     title: "Senior Software Engineer",
     company_name: "Bounteous x Accolite",
     icon: bounteous,
     iconBg: "#383E56",
     date: "June 2025 - Present",
     points: [
-      "Enhanced SalesLoft's Conversation Intelligence by improving how AI-processed meeting recordings and transcriptions are synced to the Salesforce. This included adding timestamps and summaries so that all conversation insights are easily accessible.",
-      "Upgraded our Elixir and Erlang environments (Elixir from 1.15 to 1.16 and Erlang from 23 to 24) to ensure a more stable and efficient system.",
-      "Enhanced OAuth integrations across Salesforce, Dynamics, and HubSpot with Redis mutex locking, token introspection, and authentication flow improvements",
-      "Implemented Salesforce External Client App (ECA) integration for secure OAuth-based connectivity.",
-      "Implemented Turnpike in our Elixir repository, enabling the use of Kafka messages to streamline CRM activity syncing, including support for custom objects.",
-      "Earned the Claude Certified Architect - Foundations certification, strengthening AI-assisted software architecture expertise",
-      "Developed a public Polar endpoint aggregating CRM entities such as opportunities, accounts, and leads, ensuring faster, more reliable syncing between SalesLoft and external CRM platforms.",
+      // TODO(Pradeep): number: duplicate-refresh failures per day, before and after.
+      "Enhanced OAuth integrations across Salesforce, Dynamics, and HubSpot with Redis mutex locking, token introspection, and authentication flow improvements.",
+      // TODO(Pradeep): number: CRM activities or Kafka messages synced per day.
+      "Added a Kafka consumer library to our Elixir repository, using Kafka messages to streamline CRM activity syncing, including support for custom objects.",
+      // TODO(Pradeep): number: customer orgs or requests per day, or sync time before and after.
+      "Developed a public API endpoint that combines CRM records such as opportunities, accounts, and leads, for faster, more reliable syncing between SalesLoft and external CRM platforms.",
+      // TODO(Pradeep): number: meetings or recordings synced to Salesforce.
+      "Enhanced SalesLoft's Conversation Intelligence by improving how AI-processed meeting recordings and transcriptions are synced to Salesforce. This included adding timestamps and summaries so that all conversation insights are easily accessible.",
+      // TODO(Pradeep): number: sync error rate before and after.
       "Improved error handling and observability within our CRM sync processes, increasing system resilience and data accuracy for users managing high-volume integrations.",
+      "Implemented Salesforce External Client App (ECA) integration for secure OAuth-based connectivity.",
+      // TODO(Pradeep): number: how many services were upgraded.
+      "Upgraded our Elixir and Erlang environments (Elixir from 1.15 to 1.16 and Erlang from 23 to 24) to ensure a more stable and efficient system.",
     ],
   },
   {
     title: "Software Engineer",
-    company_name: "CornerStone Ondemand",
+    company_name: "Cornerstone OnDemand",
     icon: csod,
     iconBg: "#383E56",
     date: "Oct 2023 - June 2025",
     points: [
+      // TODO(Pradeep): number: customer orgs using SSO, or onboarding time saved.
       "Worked on Single Sign-On (SSO), improving user authentication and streamlining onboarding processes.",
-      "Contributed to multilingual support across features, enhancing application accessibility for diverse users.",
+      // TODO(Pradeep): number: skills or records synced.
       "Engineered a feature to sync skills between two custom-built applications using Faraday connection, ensuring seamless data integration.",
-      "Enhanced a continuous learning platform by adding new features and improvements tailored to user restrictions, driving engagement and personalization.",
+      // TODO(Pradeep): number: user groups or customer orgs covered.
+      "Enhanced group-based access control, enabling exclusive content availability to specified user groups.",
       "Implemented dynamic date functionality for content assignments, automatically calculating start and due dates based on the assignment date to accommodate users joining post content expiration.",
-      "Enhanced group-based access control, enabling exclusive content availability to specified user groups."
+      "Enhanced a continuous learning platform by adding new features and improvements tailored to user restrictions, driving engagement and personalization.",
+      "Contributed to multilingual support across features, enhancing application accessibility for diverse users.",
     ],
   },
   {
@@ -162,25 +157,27 @@ const experiences = [
     company_name: "PlanSource",
     icon: plansource,
     iconBg: "#383E56",
-    date: "Jun 2023 - Oct 2023",
+    date: "Apr 2023 - Oct 2023",
     points: [
+      // TODO(Pradeep): check you can explain how the 30% was measured.
       "Presented a complex feature to CPTO and SVP Engineering, that helped customers create Benefit templates faster and reduced the operations time by 30%.",
-      "Excelled at writing high-quality code with minimum discrepancies which significantly reduced SDLC bugs for the scrum team.",
-      "Improved coverages of RSpec and Unit tests on the code base.",
-      "Developed automated scripts to simplify common tasks and reduce manual effort.",
-      "Shared a good rapport with the team and helped them improve code quality and ensure adherence to best practices.",
+      // TODO(Pradeep): number: query or page time before and after.
       "Improved database performance through query optimization and indexing.",
+      // TODO(Pradeep): number: test coverage before and after.
+      "Improved coverages of RSpec and Unit tests on the code base.",
+      // TODO(Pradeep): number: manual hours saved.
+      "Developed automated scripts to simplify common tasks and reduce manual effort.",
     ],
   },
   {
     title: "Associate Software Engineer",
-    company_name: "plansource",
+    company_name: "PlanSource",
     icon: plansource,
     iconBg: "#E6DEDD",
-    date: "Apr 2021 - Jun 2023",
+    date: "Apr 2021 - Mar 2023",
     points: [
+      // TODO(Pradeep): number: how much faster the AI features became.
       "Optimized code to improve the performance of AI features.",
-      "Fixed Bugs from Engineering Backlog in the application, changing/modifying code based on the requirement.",
       "Resolved technical debt issues with RSpec and unit tests on the code base.",
     ],
   },
@@ -191,9 +188,9 @@ const experiences = [
     iconBg: "#383E56",
     date: "Jan 2021 - Mar 2021",
     points: [
-      "Trained in Ruby on Rails, JavaScript, Git, and PostgreSQL.",
       "Developed a robust E-Commerce site and blog utilizing Ruby on Rails as the backend framework.",
       "Developed a Ruby-based IPL data project incorporating JavaScript for interactive data visualization of IPL matches.",
+      "Trained in Ruby on Rails, JavaScript, Git, and PostgreSQL.",
     ],
   },
   {
@@ -208,33 +205,15 @@ const experiences = [
   },
 ];
 
-const testimonials = [
+const certifications = [
   {
-    testimonial:
-      "I thought it was impossible to make a website as beautiful as our product, but Rick proved me wrong.",
-    name: "Sara Lee",
-    designation: "CFO",
-    company: "Acme Co",
-    image: "https://randomuser.me/api/portraits/women/4.jpg",
-  },
-  {
-    testimonial:
-      "I've never met a web developer who truly cares about their clients' success like Rick does.",
-    name: "Chris Brown",
-    designation: "COO",
-    company: "DEF Corp",
-    image: "https://randomuser.me/api/portraits/men/5.jpg",
-  },
-  {
-    testimonial:
-      "After Rick optimized our website, our traffic increased by 50%. We can't thank them enough!",
-    name: "Lisa Wang",
-    designation: "CTO",
-    company: "456 Enterprises",
-    image: "https://randomuser.me/api/portraits/women/6.jpg",
+    name: "Claude Certified Architect - Foundations",
+    // TODO(Pradeep): the public Credly badge URL.
+    url: "",
   },
 ];
 
+// "Earlier work". Projects marked `hidden` are kept here but not shown.
 const projects = [
   {
     name: "My Game Hub",
@@ -293,6 +272,7 @@ const projects = [
   },
   {
     name: "Online Quiz",
+    hidden: true,
     description:
       "This is a Django based Online_quiz. The main objective of this project is, the User can attend quiz(MCQ) through online after creating an account or already existing account.",
     tags: [
@@ -314,6 +294,7 @@ const projects = [
   },
   {
     name: "Contact List App",
+    hidden: true,
     description:
       "This is a Django based Contact-List-app. The main objective of this project is, the User can search for the particular contact and add,edit,delete contacts through online",
     tags: [
@@ -335,4 +316,4 @@ const projects = [
   },
 ];
 
-export { services, technologies, experiences, testimonials, projects };
+export { services, skillGroups, experiences, certifications, projects };

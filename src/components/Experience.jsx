@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 import "react-vertical-timeline-component/style.min.css";
 
 import { styles } from "../styles";
-import { experiences } from "../constants";
+import { experiences, certifications } from "../constants";
 import { SectionWrapper } from "../hoc";
 import { textVariant } from "../utils/motion";
 
@@ -78,7 +78,32 @@ const Experience = () => {
         ))}
       </VerticalTimeline>
     </div>
-  </>  
+
+    <div className='mt-16 flex flex-col items-center text-center'>
+      <h3 className='text-white text-[24px] font-bold'>Certifications</h3>
+      <ul className='list-none mt-4 flex flex-wrap justify-center gap-4'>
+        {certifications.map((certification) => (
+          <li
+            key={certification.name}
+            className='bg-tertiary rounded-xl px-5 py-3 flex flex-wrap items-center justify-center gap-x-4'
+          >
+            <span className='text-white text-[15px] font-medium'>{certification.name}</span>
+            {certification.url && (
+              <a
+                href={certification.url}
+                target='_blank'
+                rel='noopener noreferrer'
+                aria-label={`View the ${certification.name} badge on Credly (opens in a new tab)`}
+                className='inline-flex items-center min-h-[44px] text-[#915EFF] font-bold underline'
+              >
+                View badge
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </>
   )
 }
 

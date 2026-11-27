@@ -5,6 +5,7 @@ import emailjs from "@emailjs/browser";
 import { styles } from "../styles";
 import { EarthCanvas } from "./canvas";
 import { SectionWrapper } from "../hoc";
+import { profile } from "../constants";
 import { slideIn } from "../utils/motion";
 
 // EmailJS public identifiers. Anyone can read them in the browser, so the
@@ -13,9 +14,6 @@ import { slideIn } from "../utils/motion";
 const EMAILJS_SERVICE_ID = "service_s3k5wf5";
 const EMAILJS_TEMPLATE_ID = "template_nbw5fnd";
 const EMAILJS_PUBLIC_KEY = "aN3uRg61lyhcj2fQp";
-
-// Shown only if sending fails, so the visitor still has a way to reach me.
-const FALLBACK_EMAIL = "rpradeep.kumar@outlook.com";
 
 const MAX_LENGTH = {
   name: 100,
@@ -193,8 +191,8 @@ const Contact = () => {
               {status === "error" && (
                 <p className='text-red-400 break-words'>
                   Your message was not sent. Please email me at{" "}
-                  <a href={`mailto:${FALLBACK_EMAIL}`} className='underline'>
-                    {FALLBACK_EMAIL}
+                  <a href={`mailto:${profile.email}`} className='underline'>
+                    {profile.email}
                   </a>
                   .
                 </p>

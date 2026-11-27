@@ -1,7 +1,7 @@
 import { BrowserRouter } from "react-router-dom";
 import React from 'react';
 
-import { About, Contact, Experience, Feedbacks, Hero,
+import { About, Contact, Experience, Hero,
 Navbar, Tech, Works, StarsCanvas } from './components'
 
 const App = () => {
@@ -16,7 +16,6 @@ const App = () => {
         <Experience />
         <Tech />
         <Works />
-        {/* <Feedbacks /> */}
         <div className="relative z-0 pb-[env(safe-area-inset-bottom)]">
           <Contact />
           <StarsCanvas />

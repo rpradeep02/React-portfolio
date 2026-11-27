@@ -1,34 +1,79 @@
 import { motion } from 'framer-motion';
 import { styles } from '../styles';
 import { heroComputer } from '../assets';
+import { profile } from '../constants';
 import { useLiteMode } from '../hooks/useMediaQuery';
 import { ComputersCanvas } from './canvas';
 
-const HeroIntro = () => {
-  const lite = useLiteMode();
+const HERO_LINKS = [
+  { label: 'Resume', href: profile.resumeUrl, primary: true },
+  { label: 'GitHub', href: profile.githubUrl, external: true },
+  { label: 'LinkedIn', href: profile.linkedinUrl, external: true },
+  { label: 'Email', href: profile.email && `mailto:${profile.email}` },
+];
 
-  return (
-    <div className='flex flex-row gap-5'>
-      <div className='flex flex-col justify-center items-center mt-5'>
-        <div className='w-5 h-5 rounded-full bg-[#915EFF]' />
-        {/* Lite: the line follows the text height. Desktop: fixed length. */}
-        <div className={`w-1 violet-gradient ${lite ? 'flex-1' : 'sm:h-80 h-40'}`} />
-      </div>
-      <div>
-        <h1 className={`${styles.heroHeadText} hero-title text-white`}>
-          Hi, I'm <span className='text-[#915EFF]'>Pradeep</span>
-        </h1>
-        <p className={`${styles.heroSubText} hero-subtitle mt-2 text-white-100`}>
-          I develop Ruby on rails and React<br className='sm:block hidden' />&nbsp;
-          based web applications
-        </p>
-      </div>
+const BUTTON = 'inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl border font-bold text-[15px]';
+
+const HeroLinks = () => (
+  // pointer-events-auto: on desktop the rest of the intro lets the mouse
+  // through to the 3D computer behind it.
+  <ul className='hero-links list-none flex flex-wrap gap-3 mt-5 w-fit pointer-events-auto'>
+    {HERO_LINKS.map(({ label, href, primary, external }) => {
+      // A link without a URL yet: visible only while developing.
+      if (!href) {
+        return import.meta.env.DEV ? (
+          <li key={label}>
+            <span className={`${BUTTON} border-dashed border-secondary text-secondary`}>
+              {label} (add URL)
+            </span>
+          </li>
+        ) : null;
+      }
+
+      return (
+        <li key={label}>
+          <a
+            href={href}
+            {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
+            className={`${BUTTON} text-white ${
+              primary ? 'bg-[#915EFF] border-[#915EFF]' : 'bg-tertiary border-secondary hover:border-white'
+            }`}
+          >
+            {label}
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+);
+
+const HeroIntro = () => (
+  <div className='flex flex-row gap-5'>
+    <div className='flex flex-col justify-center items-center mt-2'>
+      <div className='w-5 h-5 rounded-full bg-[#915EFF]' />
+      {/* The line follows the height of the text. */}
+      <div className='w-1 flex-1 violet-gradient' />
     </div>
-  );
-};
+    <div className='min-w-0'>
+      <p className='hero-greeting text-white font-bold text-[18px] sm:text-[24px]'>
+        Hi, I&apos;m <span className='text-[#915EFF]'>Pradeep</span>
+      </p>
+      <h1 className='hero-title text-white font-black text-[36px] sm:text-[44px] lg:text-[56px] leading-[1.15]'>
+        Senior Backend Engineer
+      </h1>
+      <p className='hero-subtitle mt-2 max-w-2xl text-white-100 font-medium text-[16px] sm:text-[20px] leading-normal'>
+        Ruby on Rails and Elixir. I build CRM integrations and event-driven sync at SalesLoft.
+      </p>
+      <HeroLinks />
+      {profile.openTo && (
+        <p className='hero-open-to mt-3 text-secondary text-[14px] sm:text-[16px]'>{profile.openTo}</p>
+      )}
+    </div>
+  </div>
+);
 
 const ScrollHint = () => (
-  <a href='#about' className='hero-scroll'>
+  <a href='#about' className='hero-scroll pointer-events-auto' aria-label='Scroll to About'>
     <div className='w-[35px] h-[64px] rounded-3xl border-4 border-secondary flex justify-center items-start p-2'>
       <motion.div
         animate={{
@@ -71,15 +116,16 @@ const Hero = () => {
 
   return (
     <section className='relative w-full min-h-[100svh] mx-auto'>
-      <div className={`hero-desktop-intro absolute inset-0 top-[120px] max-w-7xl mx-auto ${styles.paddingX}`}>
+      {/* Above the canvas so the buttons can be clicked. */}
+      <div className={`hero-desktop-intro absolute inset-x-0 top-[100px] z-10 max-w-7xl mx-auto ${styles.paddingX} pointer-events-none`}>
         <HeroIntro />
       </div>
 
-      <div className='absolute inset-0'>
+      <div className='hero-canvas absolute inset-0'>
         <ComputersCanvas />
       </div>
 
-      <div className='absolute xs:bottom-10 bottom-32 w-full flex justify-center items-center'>
+      <div className='absolute z-10 xs:bottom-10 bottom-32 w-full flex justify-center items-center pointer-events-none'>
         <ScrollHint />
       </div>
     </section>
