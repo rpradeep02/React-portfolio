@@ -18,7 +18,7 @@ _Screenshot: TODO_
 
 | Area | Tools |
 | --- | --- |
-| App | React 18, React Router 7, Vite 8 |
+| App | React 18, React Router 7, Vite 8, react-markdown |
 | Styling | Tailwind CSS 3, Poppins (self-hosted with Fontsource) |
 | 3D and motion | Three.js with React Three Fiber and drei, Framer Motion, react-tilt |
 | Timeline | react-vertical-timeline-component |
@@ -46,16 +46,33 @@ npm run dev
 | Content | File |
 | --- | --- |
 | Hero links, email, availability line | `src/constants/index.js` (`profile`) |
-| Service cards, skills, experience, certifications, projects | `src/constants/index.js` |
+| Service cards, skills, experience, certifications, earlier projects | `src/constants/index.js` |
+| Case studies | `src/content/case-studies/<slug>.js` |
+| Write-ups | `src/content/<slug>.md` |
 | Hero headline | `src/components/Hero.jsx` |
 | About text | `src/components/About.jsx` |
 | Page title, description, link preview tags | `index.html` |
 
-## Phones and small screens
+## Case studies and write-ups
 
-Touch devices and screens narrower than 768 px get a lighter version: a static
-hero image instead of the 3D computer, a CSS star background, and a 3D Earth
-that loads only when the contact section scrolls into view.
+The file name becomes the address: `src/content/case-studies/<slug>.js` is
+served at `/work/<slug>`, and `src/content/<slug>.md` at `/writing/<slug>`.
+
+- To add one, copy an existing file and edit it.
+- Diagrams and images go in `public/` and are referenced from the root, for
+  example `/diagrams/<slug>.svg`. Images from other sites are blocked.
+- Post dates use `YYYY-MM-DD`; the newest post is listed first.
+- `draft: true` hides a page on the built site. `npm run dev` shows drafts, and
+  so does a build with `VITE_SHOW_DRAFTS=true`. Draft text still ships inside the
+  JavaScript, so never put private notes in a draft.
+- The Writing link appears in the navigation once a post is visible.
+
+## Lite mode
+
+The switch in the navigation swaps the 3D computer for a static hero image and
+the star field for a CSS background. The 3D Earth stays, and loads only when the
+contact section scrolls into view. Lite mode is on by default on touch devices
+and screens narrower than 768 px, and the visitor's choice is remembered.
 
 ## Contact form
 
@@ -67,7 +84,8 @@ belongs in the EmailJS template, not in the code.
 
 `vercel.json` sets the security headers, including a Content Security Policy.
 Add any new third-party host (scripts, fonts, images or API calls) to that
-policy, or the browser will block it.
+policy, or the browser will block it. It also rewrites every path to
+`index.html`, so page addresses work when opened or refreshed.
 
 ## Credits
 

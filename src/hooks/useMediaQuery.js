@@ -2,8 +2,8 @@ import { useCallback, useSyncExternalStore } from "react";
 
 // Primary pointer is a finger (phones, tablets).
 const TOUCH_QUERY = "(pointer: coarse)";
-// Lite mode: touch screens, or anything narrower than Tailwind's `md` (768px).
-const LITE_QUERY = "(max-width: 767.98px), (pointer: coarse)";
+// Touch screens, or anything narrower than Tailwind's `md` (768px).
+const COMPACT_QUERY = "(max-width: 767.98px), (pointer: coarse)";
 
 // Reads the match during the first render, so a phone never mounts a 3D canvas
 // (or downloads its model) even for one frame.
@@ -21,4 +21,43 @@ const useMediaQuery = (query) => {
 };
 
 export const useIsTouch = () => useMediaQuery(TOUCH_QUERY);
-export const useLiteMode = () => useMediaQuery(LITE_QUERY);
+// Layout and performance choices that depend on the device, not on lite mode.
+export const useCompactLayout = () => useMediaQuery(COMPACT_QUERY);
+
+// Lite mode (static computer image and stars; only the Earth stays 3D). Until
+// the visitor uses the switch, it follows the device.
+const STORAGE_KEY = "lite-mode";
+const listeners = new Set();
+
+const readChoice = () => {
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    return stored === "on" || stored === "off" ? stored : null;
+  } catch {
+    // Storage can be blocked (private mode, strict settings).
+    return null;
+  }
+};
+
+let choice = readChoice();
+
+const subscribeToChoice = (onChange) => {
+  listeners.add(onChange);
+  return () => listeners.delete(onChange);
+};
+
+export const setLiteMode = (on) => {
+  choice = on ? "on" : "off";
+  try {
+    window.localStorage.setItem(STORAGE_KEY, choice);
+  } catch {
+    // The choice still applies until the page is closed.
+  }
+  listeners.forEach((listener) => listener());
+};
+
+export const useLiteMode = () => {
+  const compact = useCompactLayout();
+  const stored = useSyncExternalStore(subscribeToChoice, () => choice);
+  return stored ? stored === "on" : compact;
+};

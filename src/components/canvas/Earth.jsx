@@ -3,7 +3,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Preload, useGLTF } from "@react-three/drei";
 
 import CanvasLoader from "../Loader";
-import { useIsTouch, useLiteMode } from "../../hooks/useMediaQuery";
+import { useCompactLayout, useIsTouch } from "../../hooks/useMediaQuery";
 
 // Camera distance from the planet, and its position at equator height. The
 // OrbitControls polar-angle lock puts the desktop camera there, so touch
@@ -14,7 +14,7 @@ const TOUCH_CAMERA_POSITION = [-4.33, 0, 6.5];
 const SPIN_SPEED = 0.2;
 
 const Earth = () => {
-  const earth = useGLTF("./planet/scene.glb", false);
+  const earth = useGLTF("/planet/scene.glb", false);
   const isTouch = useIsTouch();
   const ref = useRef();
 
@@ -34,13 +34,13 @@ const Earth = () => {
 
 const EarthCanvas = () => {
   const isTouch = useIsTouch();
-  const lite = useLiteMode();
+  const compact = useCompactLayout();
 
   return (
     <Canvas
       className='canvas-pan-y'
       shadows
-      dpr={[1, lite ? 1.5 : 2]}
+      dpr={[1, compact ? 1.5 : 2]}
       camera={{
         fov: 45,
         near: 0.1,

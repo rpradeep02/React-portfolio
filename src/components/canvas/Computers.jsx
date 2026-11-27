@@ -3,11 +3,14 @@ import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Preload, useGLTF } from "@react-three/drei";
 
 import CanvasLoader from "../Loader";
-import { useIsTouch } from "../../hooks/useMediaQuery";
+import { useCompactLayout, useIsTouch } from "../../hooks/useMediaQuery";
 
-// Only rendered on wide, non-touch screens. Phones get a static image (see Hero).
+// Not rendered in lite mode, which shows a static image instead (see Hero).
 const Computers = () => {
-  const computer = useGLTF("./desktop_pc/scene.glb", false);
+  const computer = useGLTF("/desktop_pc/scene.glb", false);
+  // Wide screens: the canvas covers the hero, so the computer sits low in it.
+  // Phones and tablets: the canvas is its own box, so the computer is centred.
+  const compact = useCompactLayout();
 
   return (
     <mesh>
@@ -26,7 +29,7 @@ const Computers = () => {
       <primitive
         object={computer.scene}
         scale={0.75}
-        position={[0, -3.25, -1.5]}
+        position={compact ? [0, -1.4, -1.5] : [0, -3.25, -1.5]}
         rotation={[-0.01, -0.2, -0.1]}
       />
     </mesh>

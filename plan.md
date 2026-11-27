@@ -223,7 +223,7 @@ About 5 weeks at evenings-and-weekends pace, all of it a static React site on yo
 - [ ] Resume page built from `constants/index.js`, with print styles (week 3)
 - [ ] Certifications row, latest GitHub repos, open-to-work banner, analytics (week 3)
 - [ ] Case-study page for SalesLoft conversation sync, then Cornerstone SSO (week 4)
-- [ ] `vercel.json` rewrite so case-study links work on refresh (week 4)
+- [x] `vercel.json` rewrite so case-study links work on refresh (week 4)
 - [x] Move old projects to an "Earlier work" row (week 4)
 - [ ] First two write-ups (week 5)
 - [ ] GitHub Actions, the Playwright iPhone test and a Lighthouse budget (week 5)

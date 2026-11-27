@@ -1,8 +1,9 @@
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { styles } from '../styles';
 import { heroComputer } from '../assets';
 import { profile } from '../constants';
-import { useLiteMode } from '../hooks/useMediaQuery';
+import { useCompactLayout, useLiteMode } from '../hooks/useMediaQuery';
 import { ComputersCanvas } from './canvas';
 
 const HERO_LINKS = [
@@ -73,7 +74,7 @@ const HeroIntro = () => (
 );
 
 const ScrollHint = () => (
-  <a href='#about' className='hero-scroll pointer-events-auto' aria-label='Scroll to About'>
+  <Link to='/#about' className='hero-scroll pointer-events-auto' aria-label='Scroll to About'>
     <div className='w-[35px] h-[64px] rounded-3xl border-4 border-secondary flex justify-center items-start p-2'>
       <motion.div
         animate={{
@@ -87,25 +88,33 @@ const ScrollHint = () => (
         className='w-3 h-3 rounded-full bg-secondary mb-1'
       />
     </div>
-  </a>
+  </Link>
 );
 
 const Hero = () => {
   const lite = useLiteMode();
+  const compact = useCompactLayout();
 
-  // Lite mode: text, then a static image, then the scroll hint, all in normal flow.
-  if (lite) {
+  // Phones, tablets and lite mode: text, then the computer (a static image in
+  // lite mode), then the scroll hint, all in normal flow.
+  if (lite || compact) {
     return (
       <section className='relative w-full min-h-[100svh] mx-auto flex flex-col'>
         <div className={`hero-lite-body ${styles.paddingX} w-full max-w-7xl mx-auto flex-1 flex flex-col justify-center gap-6`}>
           <HeroIntro />
-          <img
-            src={heroComputer}
-            alt='Desktop computer with a code editor on screen'
-            width={1200}
-            height={457}
-            className='hero-image block w-full max-w-2xl h-auto mx-auto'
-          />
+          {lite ? (
+            <img
+              src={heroComputer}
+              alt='Desktop computer with a code editor on screen'
+              width={1200}
+              height={457}
+              className='hero-image block w-full max-w-2xl h-auto mx-auto'
+            />
+          ) : (
+            <div className='hero-model w-full max-w-2xl h-[280px] mx-auto'>
+              <ComputersCanvas />
+            </div>
+          )}
         </div>
         <div className='hero-scroll-row flex justify-center items-center pt-4 pb-6'>
           <ScrollHint />

@@ -1,28 +1,30 @@
-import { BrowserRouter } from "react-router-dom";
-import React from 'react';
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 
-import { About, Contact, Experience, Hero,
-Navbar, Tech, Works, StarsCanvas } from './components'
+import Layout from "./pages/Layout";
+import Home from "./pages/Home";
+import WritingList from "./pages/WritingList";
+import NotFound from "./pages/NotFound";
 
-const App = () => {
-  return (
-    <BrowserRouter>
-      <div className="relative z-0 bg-primary">
-        <div className="bg-hero-pattern bg-cover bg-center bg-no-repeat">
-          <Navbar />
-          <Hero />
-        </div>
-        <About />
-        <Experience />
-        <Tech />
-        <Works />
-        <div className="relative z-0 pb-[env(safe-area-inset-bottom)]">
-          <Contact />
-          <StarsCanvas />
-        </div>
-      </div>
-    </BrowserRouter>
-  )
-}
+// Pages that render Markdown load on demand, so the home page does not pay for
+// the Markdown library.
+const lazyPage = (load) => async () => ({ Component: (await load()).default });
 
-export default App
+// Every path is served index.html (see the rewrite in vercel.json).
+const router = createBrowserRouter([
+  {
+    element: <Layout />,
+    // Blank screen while a page opened directly is still loading.
+    hydrateFallbackElement: <div className='min-h-[100svh] bg-primary' />,
+    children: [
+      { path: "/", element: <Home /> },
+      { path: "/work/:slug", lazy: lazyPage(() => import("./pages/CaseStudy")) },
+      { path: "/writing", element: <WritingList /> },
+      { path: "/writing/:slug", lazy: lazyPage(() => import("./pages/WritingPost")) },
+      { path: "*", element: <NotFound /> },
+    ],
+  },
+]);
+
+const App = () => <RouterProvider router={router} />;
+
+export default App;

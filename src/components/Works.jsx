@@ -6,6 +6,8 @@ import { styles } from "../styles";
 import { github } from "../assets";
 import { SectionWrapper } from "../hoc";
 import { projects } from "../constants";
+import { caseStudies } from "../content/library";
+import CaseStudyCard from "./CaseStudyCard";
 import { useIsTouch } from "../hooks/useMediaQuery";
 import { fadeIn, textVariant } from "../utils/motion";
 
@@ -76,11 +78,31 @@ const ProjectCard = ({
 };
 
 const Works = () => {
+  // Without a published case study, "Earlier work" is the whole section.
+  const hasCaseStudies = caseStudies.length > 0;
+  const EarlierHeading = hasCaseStudies ? "h3" : "h2";
+
   return (
     <>
       <motion.div variants={textVariant()}>
         <p className={`${styles.sectionSubText} `}>My work</p>
-        <h2 className='text-white font-black text-[28px] sm:text-[36px]'>Earlier work.</h2>
+        {hasCaseStudies && (
+          <h2 className={styles.sectionHeadText}>Case studies.</h2>
+        )}
+      </motion.div>
+
+      {hasCaseStudies && (
+        <div className='mt-10 mb-20 grid grid-cols-1 md:grid-cols-2 gap-6'>
+          {caseStudies.map((study) => (
+            <CaseStudyCard key={study.slug} {...study} />
+          ))}
+        </div>
+      )}
+
+      <motion.div variants={textVariant()}>
+        <EarlierHeading className='text-white font-black text-[28px] sm:text-[36px]'>
+          Earlier work.
+        </EarlierHeading>
       </motion.div>
 
       <div className='mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'>
