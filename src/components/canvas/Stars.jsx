@@ -3,20 +3,24 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Points, PointMaterial, Preload } from "@react-three/drei";
 import * as random from "maath/random/dist/maath-random.esm";
 
-import { useLiteMode } from "../../hooks/useMediaQuery";
+import { useContextLossFallback } from "./contextLoss";
+import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 
-const Stars = ({props}) => {
+const Stars = () => {
   const ref = useRef();
-  const [sphere] = useState(() => random.inSphere(new Float32Array(5000), { radius: 1.2 }));
+  // 5001 values: three per star (5000 would leave one star with no position).
+  const [sphere] = useState(() => random.inSphere(new Float32Array(5001), { radius: 1.2 }));
+  const reducedMotion = usePrefersReducedMotion();
 
-   useFrame((state, delta) => {
+  useFrame((state, delta) => {
+    if (reducedMotion) return;
     ref.current.rotation.x -= delta / 10;
     ref.current.rotation.y -= delta / 15;
   });
 
   return (
     <group rotation={[0, 0, Math.PI / 4]}>
-      <Points ref={ref} positions={sphere} stride={3} frustumCulled {...props}>
+      <Points ref={ref} positions={sphere} stride={3} frustumCulled>
         <PointMaterial
           transparent
           color='#f272c8'
@@ -30,16 +34,11 @@ const Stars = ({props}) => {
 };
 
 const StarsCanvas = () => {
-  const lite = useLiteMode();
-
-  // Lite mode: a static CSS background instead of a canvas that redraws every frame.
-  if (lite) {
-    return <div className='css-stars absolute inset-0 z-[-1]' aria-hidden='true' />;
-  }
+  const onCreated = useContextLossFallback();
 
   return (
     <div className='w-full h-auto absolute inset-0 z-[-1]'>
-      <Canvas className='canvas-pan-y' camera={{ position: [0, 0, 1] }}>
+      <Canvas className='canvas-pan-y' camera={{ position: [0, 0, 1] }} onCreated={onCreated}>
         <Suspense fallback={null}>
           <Stars />
         </Suspense>

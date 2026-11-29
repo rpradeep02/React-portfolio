@@ -1,7 +1,6 @@
 /** @type {import('tailwindcss').Config} */
-module.exports = {
-  content: ["./src/**/*.{js,jsx}"],
-  mode: "jit",
+export default {
+  content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
       colors: {
@@ -11,6 +10,10 @@ module.exports = {
         "black-100": "#100d25",
         "black-200": "#090325",
         "white-100": "#f3f3f3",
+        // Purple for text and decoration, and a darker one behind white text
+        // (white on #915EFF is below the 4.5:1 contrast minimum).
+        accent: "#915EFF",
+        "accent-dark": "#7438e8",
       },
       boxShadow: {
         card: "0px 35px 120px -15px #211e35",

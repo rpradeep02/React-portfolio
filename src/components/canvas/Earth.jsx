@@ -1,9 +1,14 @@
-import React, { Suspense, useRef } from "react";
+import { Suspense, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Preload, useGLTF } from "@react-three/drei";
 
 import CanvasLoader from "../Loader";
-import { useCompactLayout, useIsTouch } from "../../hooks/useMediaQuery";
+import { useContextLossFallback } from "./contextLoss";
+import {
+  useCompactLayout,
+  useIsTouch,
+  usePrefersReducedMotion,
+} from "../../hooks/useMediaQuery";
 
 // Camera distance from the planet, and its position at equator height. The
 // OrbitControls polar-angle lock puts the desktop camera there, so touch
@@ -16,10 +21,11 @@ const SPIN_SPEED = 0.2;
 const Earth = () => {
   const earth = useGLTF("/planet/scene.glb", false);
   const isTouch = useIsTouch();
+  const reducedMotion = usePrefersReducedMotion();
   const ref = useRef();
 
   useFrame((_, delta) => {
-    if (isTouch) ref.current.rotation.y += delta * SPIN_SPEED;
+    if (isTouch && !reducedMotion) ref.current.rotation.y += delta * SPIN_SPEED;
   });
 
   return (
@@ -35,6 +41,8 @@ const Earth = () => {
 const EarthCanvas = () => {
   const isTouch = useIsTouch();
   const compact = useCompactLayout();
+  const reducedMotion = usePrefersReducedMotion();
+  const onCreated = useContextLossFallback();
 
   return (
     <Canvas
@@ -47,12 +55,13 @@ const EarthCanvas = () => {
         far: 200,
         position: isTouch ? TOUCH_CAMERA_POSITION : CAMERA_POSITION,
       }}
+      onCreated={onCreated}
     >
       <Suspense fallback={<CanvasLoader />}>
         {/* No OrbitControls on touch: finger drags must scroll the page. */}
         {!isTouch && (
           <OrbitControls
-            autoRotate
+            autoRotate={!reducedMotion}
             enableZoom={false}
             maxPolarAngle={Math.PI / 2}
             minPolarAngle={Math.PI / 2}

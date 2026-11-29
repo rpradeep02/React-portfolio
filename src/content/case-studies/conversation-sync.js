@@ -22,6 +22,9 @@ export default {
   diagram: {
     src: "",
     alt: "",
+    // The drawing's size in pixels, so the page does not jump while it loads.
+    width: 1200,
+    height: 675,
     caption: "[WRITE ME] One sentence explaining how the data flows.",
   },
 

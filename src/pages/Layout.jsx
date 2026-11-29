@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Outlet, ScrollRestoration } from "react-router-dom";
+import { MotionConfig } from "framer-motion";
 
 import Navbar from "../components/Navbar";
 
@@ -23,13 +24,16 @@ const Layout = () => {
   }, []);
 
   return (
-    <div className='relative z-0 bg-primary'>
-      <Navbar />
-      <Outlet />
-      {/* Scrolls to #section links, to the top on a new page, and back to where
-          you were when using the Back button. */}
-      <ScrollRestoration getKey={scrollKey} />
-    </div>
+    // reducedMotion="user": no movement animations for people who turn motion off.
+    <MotionConfig reducedMotion='user'>
+      <div className='relative z-0 bg-primary'>
+        <Navbar />
+        <Outlet />
+        {/* Scrolls to #section links, to the top on a new page, and back to where
+            you were when using the Back button. */}
+        <ScrollRestoration getKey={scrollKey} />
+      </div>
+    </MotionConfig>
   );
 };
 

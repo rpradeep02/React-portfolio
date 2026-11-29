@@ -21,6 +21,9 @@ const useMediaQuery = (query) => {
 };
 
 export const useIsTouch = () => useMediaQuery(TOUCH_QUERY);
+// For motion drawn by code (3D scenes), which CSS rules cannot stop.
+export const usePrefersReducedMotion = () =>
+  useMediaQuery("(prefers-reduced-motion: reduce)");
 // Layout and performance choices that depend on the device, not on lite mode.
 export const useCompactLayout = () => useMediaQuery(COMPACT_QUERY);
 

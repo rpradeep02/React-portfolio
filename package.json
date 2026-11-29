@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:e2e": "playwright test",
+    "lighthouse": "lhci autorun",
+    "check:budget": "node scripts/check-budget.js"
   },
   "dependencies": {
     "@emailjs/browser": "^3.11.0",
@@ -26,6 +29,8 @@
     "three": "^0.154.0"
   },
   "devDependencies": {
+    "@lhci/cli": "^0.16.1",
+    "@playwright/test": "^1.65.1",
     "@types/react": "^18.2.15",
     "@types/react-dom": "^18.2.7",
     "@vitejs/plugin-react": "^6.3.0",
@@ -35,7 +40,7 @@
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.3",
     "postcss": "^8.4.27",
-    "tailwindcss": "^3.3.3",
+    "tailwindcss": "^3.4.19",
     "vite": "^8.3.8"
   },
   "overrides": {

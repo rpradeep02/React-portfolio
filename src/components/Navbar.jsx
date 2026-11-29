@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { styles } from '../styles';
 import { navLinks  } from '../constants';
@@ -62,7 +62,7 @@ const Navbar = () => {
             setToggle(false);
           }}
         >
-          <img src={logo} alt='logo' className='w-9 h-9 object-contain' />
+          <img src={logo} alt='' width={36} height={36} className='w-9 h-9 object-contain' />
           <p className='text-white text-[18px] font-bold cursor-pointer flex '>
             Pradeep Kumar &nbsp;
             <span className='sm:block hidden'> | Senior Backend Engineer</span>
@@ -101,6 +101,8 @@ const Navbar = () => {
             <img
               src={toggle ? close : menu}
               alt=''
+              width={28}
+              height={28}
               className='w-[28px] h-[28px] object-contain'
             />
           </button>

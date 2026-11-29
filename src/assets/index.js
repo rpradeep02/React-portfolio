@@ -3,38 +3,27 @@ import crmIcon from "./services/crm.svg";
 import eventsIcon from "./services/events.svg";
 import dataIcon from "./services/data.svg";
 import authIcon from "./services/auth.svg";
-import github from "./github.png";
+import github from "./github.webp";
 import menu from "./menu.svg";
 import close from "./close.svg";
+
+// Static renders of the two 3D models.
 import heroComputer from "./hero-computer.webp";
+import heroComputer640 from "./hero-computer-640.webp";
+import heroComputer960 from "./hero-computer-960.webp";
+import earthStill from "./earth-still.webp";
 
-import ruby from "./tech/ruby.png";
-import rails from "./tech/rails.png";
-import mysql from "./tech/mysql.png";
-import css from "./tech/css.png";
-import rspec from "./tech/rspec.png";
-import git from "./tech/git.png";
-import html from "./tech/html.png";
-import javascript from "./tech/javascript.png";
-import reactjs from "./tech/reactjs.png";
-import tailwind from "./tech/tailwind.png";
-import typescript from "./tech/typescript.png";
-import threejs from "./tech/threejs.svg";
-import elasticsearch from "./tech/elasticsearch.png";
-import PostgresSQL from "./tech/PostgresSQL.png";
+import plansource from "./company/plansource.webp";
+import mountblue from "./company/mountblue.webp";
+import solartis from "./company/solartis.webp";
+import csod from "./company/csod.webp";
+import bounteous from "./company/bounteous.webp";
 
-import plansource from "./company/plansource.png";
-import mountblue from "./company/mountblue.png";
-import solartis from "./company/solartis.png";
-import csod from "./company/csod.png";
-import bounteous from "./company/bounteous.png";
-
-import expense from "./expense-app.jpg";
-import gamehub from "./My-game-hub.jpg";
-import blog from "./blog.jpg";
-import quiz from "./quiz.jpg";
-import contact from "./contact.jpg";
-
+import expense from "./expense-app.webp";
+import gamehub from "./game-hub.webp";
+import blog from "./blog.webp";
+import quiz from "./quiz.webp";
+import contact from "./contact.webp";
 
 export {
   logo,
@@ -46,20 +35,9 @@ export {
   menu,
   close,
   heroComputer,
-  ruby,
-  rails,
-  mysql,
-  css,
-  rspec,
-  git,
-  elasticsearch,
-  PostgresSQL,
-  html,
-  javascript,
-  reactjs,
-  tailwind,
-  typescript,
-  threejs,
+  heroComputer640,
+  heroComputer960,
+  earthStill,
   expense,
   gamehub,
   blog,

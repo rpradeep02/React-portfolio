@@ -1,8 +1,9 @@
-import React, { Suspense, useState, useRef } from "react";
+import { Suspense, useState, useRef } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Preload, useGLTF } from "@react-three/drei";
 
 import CanvasLoader from "../Loader";
+import { useContextLossFallback } from "./contextLoss";
 import { useCompactLayout, useIsTouch } from "../../hooks/useMediaQuery";
 
 // Not rendered in lite mode, which shows a static image instead (see Hero).
@@ -14,8 +15,6 @@ const Computers = () => {
 
   return (
     <mesh>
-      {/* Light setup and other objects */}
-      {/* ... */}
       <hemisphereLight intensity={0.15} groundColor='black' />
       <spotLight
         position={[-20, 50, 10]}
@@ -40,6 +39,7 @@ const ComputersCanvas = () => {
   const [controlsEnabled, setControlsEnabled] = useState(true);
   const orbitControlsRef = useRef();
   const isTouch = useIsTouch();
+  const onCreated = useContextLossFallback();
 
   const handleContextMenu = (event) => {
     event.preventDefault(); // Prevent the default context menu behavior
@@ -62,10 +62,10 @@ const ComputersCanvas = () => {
   return (
     <Canvas
       className='canvas-pan-y'
-      frameLoop='demand'
       shadows
       dpr={[1, 2]}
       camera={{ position: [20, 3, 5], fov: 25 }}
+      onCreated={onCreated}
       onContextMenu={handleContextMenu} // Attach the event handler
       onMouseDown={handleMouseDown}
       onMouseUp={handleMouseUp}

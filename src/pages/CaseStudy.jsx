@@ -22,10 +22,17 @@ Section.propTypes = {
 };
 
 // The drawing, or an empty slot until one is added.
-const Diagram = ({ src, alt, caption }) => (
+const Diagram = ({ src, alt, caption, width, height }) => (
   <figure>
     {src ? (
-      <img src={src} alt={alt} className='w-full h-auto rounded-xl bg-white p-3' />
+      <img
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        loading='lazy'
+        className='w-full h-auto rounded-xl bg-white p-3'
+      />
     ) : (
       <div className='diagram-slot flex items-center justify-center aspect-[16/9] w-full rounded-xl border-2 border-dashed border-secondary text-secondary text-center px-4'>
         [WRITE ME] Diagram goes here
@@ -43,6 +50,8 @@ Diagram.propTypes = {
   src: PropTypes.string,
   alt: PropTypes.string,
   caption: PropTypes.string,
+  width: PropTypes.number,
+  height: PropTypes.number,
 };
 
 const CaseStudyBody = ({ study }) => {

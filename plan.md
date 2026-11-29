@@ -226,6 +226,6 @@ About 5 weeks at evenings-and-weekends pace, all of it a static React site on yo
 - [x] `vercel.json` rewrite so case-study links work on refresh (week 4)
 - [x] Move old projects to an "Earlier work" row (week 4)
 - [ ] First two write-ups (week 5)
-- [ ] GitHub Actions, the Playwright iPhone test and a Lighthouse budget (week 5)
+- [x] GitHub Actions, the Playwright iPhone test and a Lighthouse budget (week 5)
 
 **After that:** more write-ups, the lite mode switch, and TypeScript for new components.

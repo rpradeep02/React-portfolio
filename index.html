@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Phones show this image first, so fetch it before the JavaScript runs.
+         imagesrcset and imagesizes must match src/components/HeroImage.jsx. -->
+    <link
+      rel="preload"
+      as="image"
+      href="/src/assets/hero-computer.webp"
+      imagesrcset="/src/assets/hero-computer-640.webp 640w, /src/assets/hero-computer-960.webp 960w, /src/assets/hero-computer.webp 1200w"
+      imagesizes="(max-height: 500px) and (min-width: 640px) 40vw, (min-width: 800px) 672px, calc(100vw - 48px)"
+      media="(max-width: 767.98px), (pointer: coarse)"
+      fetchpriority="high"
+    />
     <title>Pradeep Kumar, Senior Backend Engineer (Ruby on Rails, Elixir)</title>
     <meta
       name="description"
@@ -35,6 +46,23 @@
     />
     <meta name="twitter:image" content="https://TODO-your-domain/og-image.png" />
     <meta name="twitter:image:alt" content="Pradeep Kumar, Senior Backend Engineer, Ruby on Rails and Elixir" />
+
+    <!-- Tells search engines who this page is about and which profiles are theirs.
+         TODO(Pradeep): replace TODO-your-domain in "url". -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Pradeep Kumar",
+        "url": "https://TODO-your-domain/",
+        "jobTitle": "Senior Backend Engineer",
+        "knowsAbout": ["Ruby on Rails", "Elixir", "Kafka", "CRM integrations"],
+        "sameAs": [
+          "https://github.com/rpradeep02",
+          "https://www.linkedin.com/in/pradeep-kumar-51602417b/"
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

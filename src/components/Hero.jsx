@@ -1,10 +1,10 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { styles } from '../styles';
-import { heroComputer } from '../assets';
 import { profile } from '../constants';
 import { useCompactLayout, useLiteMode } from '../hooks/useMediaQuery';
 import { ComputersCanvas } from './canvas';
+import HeroImage from './HeroImage';
 
 const HERO_LINKS = [
   { label: 'Resume', href: profile.resumeUrl, primary: true },
@@ -37,7 +37,7 @@ const HeroLinks = () => (
             href={href}
             {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
             className={`${BUTTON} text-white ${
-              primary ? 'bg-[#915EFF] border-[#915EFF]' : 'bg-tertiary border-secondary hover:border-white'
+              primary ? 'bg-accent-dark border-accent' : 'bg-tertiary border-secondary hover:border-white'
             }`}
           >
             {label}
@@ -103,13 +103,7 @@ const Hero = () => {
         <div className={`hero-lite-body ${styles.paddingX} w-full max-w-7xl mx-auto flex-1 flex flex-col justify-center gap-6`}>
           <HeroIntro />
           {lite ? (
-            <img
-              src={heroComputer}
-              alt='Desktop computer with a code editor on screen'
-              width={1200}
-              height={457}
-              className='hero-image block w-full max-w-2xl h-auto mx-auto'
-            />
+            <HeroImage className='hero-image block w-full max-w-2xl h-auto mx-auto' />
           ) : (
             <div className='hero-model w-full max-w-2xl h-[280px] mx-auto'>
               <ComputersCanvas />

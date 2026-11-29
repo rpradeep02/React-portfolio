@@ -39,7 +39,12 @@ npm run dev
 | `npm run dev` | Starts the development server |
 | `npm run build` | Builds the site into `dist/` |
 | `npm run preview` | Serves the built site |
-| `npm run lint` | Runs ESLint (it still reports known problems) |
+| `npm run lint` | Runs ESLint |
+| `npm run check:budget` | Checks file sizes in `dist/` (build first) |
+| `npm run test:e2e` | Tests the iPhone layout in WebKit |
+| `npm run lighthouse` | Runs Lighthouse CI on `dist/` (build first, needs Chrome) |
+
+The first time, download the test browser with `npx playwright install webkit`.
 
 ## Where to edit content
 
@@ -51,7 +56,31 @@ npm run dev
 | Write-ups | `src/content/<slug>.md` |
 | Hero headline | `src/components/Hero.jsx` |
 | About text | `src/components/About.jsx` |
-| Page title, description, link preview tags | `index.html` |
+| Page title, description, link preview tags, search data | `index.html` |
+| Search engine files | `public/robots.txt`, `public/sitemap.xml` |
+
+Add a line to `public/sitemap.xml` for each case study or post you publish.
+
+## Quality checks
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push:
+
+- lint, build, file size budgets and `npm audit --audit-level=high`;
+- Playwright in WebKit at 440x956 and 956x440: no sideways scrolling, every
+  navigation link reaches its section, and the contact form shows errors when
+  submitted empty;
+- Lighthouse on a phone profile, with minimum scores (performance 85, others 95)
+  and download size budgets.
+
+File size limits are in `scripts/check-budget.js`; Lighthouse limits are in
+`lighthouserc.json`. If you add a large file on purpose, raise the limit there.
+
+## Images and 3D
+
+Use WebP for images, with `width`, `height` and `loading="lazy"` on anything
+below the first screen. The 3D code loads only when a canvas is shown. If a scene
+cannot run (no WebGL, a failed download, or the phone takes the 3D context
+away), a static image appears instead.
 
 ## Case studies and write-ups
 
@@ -91,8 +120,8 @@ policy, or the browser will block it. It also rewrites every path to
 
 Both 3D models are licensed under
 [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) and have been
-compressed for this site. The static hero image is a render of the desktop
-model.
+compressed for this site. The static computer and planet images are renders of
+these models.
 
 - ["Gaming Desktop PC"](https://sketchfab.com/3d-models/gaming-desktop-pc-d1d8282c9916438091f11aeb28787b66)
   by [Yolala1232](https://sketchfab.com/Yolala1232)

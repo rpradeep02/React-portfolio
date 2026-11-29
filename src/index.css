@@ -13,6 +13,24 @@
   color-scheme: dark;
 }
 
+/* A clear outline for keyboard users on form fields and the send button. */
+.focus-ring:focus-visible {
+  outline: 3px solid #b99bff;
+  outline-offset: 2px;
+}
+
+/* No smooth scrolling or CSS animation for people who turn motion off. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Let finger drags scroll the page. !important beats the inline
    `touch-action: none` that OrbitControls sets. */
 .canvas-pan-y,
@@ -150,6 +168,17 @@
    down the canvas, so this keeps it at least 390px below the top of the hero. */
 .hero-canvas {
   top: max(0px, calc((390px - 45svh) / 0.55));
+}
+
+/* Desktop, if the 3D computer cannot run: keep the static image low, clear of
+   the hero text and buttons, as the 3D one would be. */
+.hero-canvas .canvas-fallback {
+  align-items: flex-end;
+  padding-bottom: 6rem;
+}
+
+.hero-canvas .canvas-fallback img {
+  max-height: 50%;
 }
 
 /* Lite mode replacement for the 3D star field */

@@ -7,7 +7,7 @@ module.exports = {
     'plugin:react/jsx-runtime',
     'plugin:react-hooks/recommended',
   ],
-  ignorePatterns: ['dist', '.eslintrc.cjs'],
+  ignorePatterns: ['dist', 'dist-e2e', '.eslintrc.cjs', 'playwright-report', 'test-results', 'lighthouse-report'],
   parserOptions: { ecmaVersion: 'latest', sourceType: 'module' },
   settings: { react: { version: '18.2' } },
   plugins: ['react-refresh'],
@@ -16,5 +16,19 @@ module.exports = {
       'warn',
       { allowConstantExport: true },
     ],
+    // A leading underscore marks a value that is deliberately left unused.
+    'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
   },
+  overrides: [
+    {
+      // React Three Fiber elements take three.js properties, not HTML ones.
+      files: ['src/components/canvas/**/*.jsx'],
+      rules: { 'react/no-unknown-property': 'off' },
+    },
+    {
+      // Files that run in Node.
+      files: ['*.config.js', 'scripts/**/*.js', 'tests/**/*.js'],
+      env: { node: true },
+    },
+  ],
 }

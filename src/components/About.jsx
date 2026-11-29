@@ -1,28 +1,27 @@
-import React from "react";
-import {Tilt} from "react-tilt";
+import { Tilt } from "react-tilt";
 import { motion } from "framer-motion";
 
 import { styles } from "../styles";
 import { services } from "../constants";
-import { SectionWrapper } from "../hoc";
-import { useIsTouch } from "../hooks/useMediaQuery";
+import Section from "./Section";
+import { useIsTouch, usePrefersReducedMotion } from "../hooks/useMediaQuery";
 import { fadeIn, textVariant } from "../utils/motion";
 
 const About = () => {
-  // No tilt on touch: it fires while a finger is scrolling.
-  const Wrapper = useIsTouch() ? "div" : Tilt;
+  // No tilt on touch (it fires while a finger is scrolling) or with reduced motion.
+  const isTouch = useIsTouch();
+  const reducedMotion = usePrefersReducedMotion();
+  const Wrapper = isTouch || reducedMotion ? "div" : Tilt;
 
   return (
-    <>
-     <motion.div variants={textVariant()}>
-      <p className={styles.sectionSubText}>Introduction </p>
-      <h2 className={styles.heroHeadText}>
-        Overview.
-      </h2>
-    </motion.div>
-    {/* TODO(Pradeep): the old text said "6+ years of experience". Add a figure
-        back only if it matches your resume. */}
-    <motion.p
+    <Section id='about'>
+      <motion.div variants={textVariant()}>
+        <p className={styles.sectionSubText}>Introduction </p>
+        <h2 className={styles.sectionHeadText}>Overview.</h2>
+      </motion.div>
+      {/* TODO(Pradeep): the old text said "6+ years of experience". Add a figure
+          back only if it matches your resume. */}
+      <motion.p
         variants={fadeIn("", "", 0.1, 1)}
         className='mt-4 text-secondary text-[17px] max-w-3xl leading-[30px]'
       >
@@ -30,9 +29,9 @@ const About = () => {
         Salesforce, HubSpot and Dynamics. The work includes Kafka-driven activity syncing in Elixir,
         with support for custom objects, and OAuth flows protected by Redis mutex locking. I care about
         reliability, observability and clean data.
-    </motion.p>
+      </motion.p>
 
-    <div className='mt-20 flex flex-wrap gap-10'>
+      <div className='mt-20 flex flex-wrap gap-10'>
         {services.map((service, index) => (
           <Wrapper key={service.title} className='xs:w-[250px] w-full'>
             <motion.div
@@ -43,6 +42,9 @@ const About = () => {
                 <img
                   src={service.icon}
                   alt=''
+                  width={64}
+                  height={64}
+                  loading='lazy'
                   className='w-16 h-16 object-contain'
                 />
 
@@ -56,9 +58,9 @@ const About = () => {
             </motion.div>
           </Wrapper>
         ))}
-    </div>
-    </>
-  )
-}
+      </div>
+    </Section>
+  );
+};
 
-export default SectionWrapper(About, "about")
+export default About;
