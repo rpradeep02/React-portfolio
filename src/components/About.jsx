@@ -25,10 +25,13 @@ const About = () => {
         variants={fadeIn("", "", 0.1, 1)}
         className='mt-4 text-secondary text-[17px] max-w-3xl leading-[30px]'
       >
-        I am a backend engineer working on CRM integrations at SalesLoft, keeping data in sync with
-        Salesforce, HubSpot and Dynamics. The work includes Kafka-driven activity syncing in Elixir,
-        with support for custom objects, and OAuth flows protected by Redis mutex locking. I care about
-        reliability, observability and clean data.
+        I am a software engineer with experience in Ruby on Rails, Elixir, React and TypeScript.
+        At SalesLoft, I build CRM integrations and Kafka-driven data syncs, and improve OAuth flows
+        and observability. Previously, I worked on single sign-on, access control and learning
+        platforms at Cornerstone, and improved database performance, automated workflows and test
+        coverage at PlanSource. My earlier work includes Rails-based e-commerce and blogging
+        applications. Across these projects, I focus on reliable systems, clean data and useful
+        experiences for users.
       </motion.p>
 
       <div className='mt-20 flex flex-wrap gap-10'>

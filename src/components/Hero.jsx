@@ -63,7 +63,7 @@ const HeroIntro = () => (
         Senior Backend Engineer
       </h1>
       <p className='hero-subtitle mt-2 max-w-2xl text-white-100 font-medium text-[16px] sm:text-[20px] leading-normal'>
-        Ruby on Rails and Elixir. I build CRM integrations and event-driven sync at SalesLoft.
+        Ruby on Rails, Elixir, React and TypeScript. I build CRM integrations and event-driven sync at SalesLoft.
       </p>
       <HeroLinks />
       {profile.openTo && (

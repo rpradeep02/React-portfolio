@@ -86,7 +86,7 @@ const skillGroups = [
   },
   {
     category: "Frameworks",
-    skills: ["Ruby on Rails", "React"],
+    skills: ["Ruby on Rails", "React", "Three.js"],
   },
   {
     category: "Data",
