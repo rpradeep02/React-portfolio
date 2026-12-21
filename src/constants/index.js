@@ -79,11 +79,10 @@ const services = [
   },
 ];
 
-// TODO(Pradeep): add Sidekiq, Docker or AWS only if you have used them for real.
 const skillGroups = [
   {
     category: "Languages",
-    skills: ["Ruby", "Elixir", "JavaScript"],
+    skills: ["Ruby", "Elixir", "Erlang", "JavaScript"],
   },
   {
     category: "Frameworks",
@@ -95,15 +94,23 @@ const skillGroups = [
   },
   {
     category: "Messaging",
-    skills: ["Kafka"],
+    skills: ["Kafka", "Sidekiq", "Oban"],
   },
   {
     category: "Integrations",
-    skills: ["Salesforce APIs", "HubSpot APIs", "Dynamics APIs"],
+    skills: ["REST APIs", "Salesforce APIs", "HubSpot APIs", "Dynamics APIs", "Faraday"],
+  },
+  {
+    category: "Authentication",
+    skills: ["OAuth 2.0", "SSO", "Token introspection", "Group-based access control"],
+  },
+  {
+    category: "Observability",
+    skills: ["Kibana", "Grafana", "Datadog", "Sumo Logic", "Sentry"],
   },
   {
     category: "Testing and tools",
-    skills: ["RSpec", "Git"],
+    skills: ["RSpec", "Unit testing", "Git", "GitHub", "GitLab", "Jenkins", "Samson", "Travis CI", "JIRA", "Confluence", "Postman", "JetBrains", "MissionControl"],
   },
 ];
 

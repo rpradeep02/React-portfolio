@@ -4,6 +4,7 @@ import PropTypes from "prop-types";
 import PageShell from "../components/PageShell";
 import Prose from "../components/Prose";
 import DraftBadge from "../components/DraftBadge";
+import FlowDiagram from "../components/FlowDiagram";
 import NotFound from "./NotFound";
 import { styles } from "../styles";
 import { caseStudies } from "../content/library";
@@ -21,10 +22,18 @@ Section.propTypes = {
   children: PropTypes.node.isRequired,
 };
 
-// The drawing, or an empty slot until one is added.
-const Diagram = ({ src, alt, caption, width, height }) => (
-  <figure>
-    {src ? (
+// A flow drawn from `steps` and `branches`, or an image from `src`, or an empty
+// slot until one of those is added.
+const Diagram = ({ steps, branches, src, alt, caption, width, height }) => {
+  let drawing = (
+    <div className='diagram-slot flex items-center justify-center aspect-[16/9] w-full rounded-xl border-2 border-dashed border-secondary text-secondary text-center px-4'>
+      [WRITE ME] Diagram goes here
+    </div>
+  );
+  if (steps) {
+    drawing = <FlowDiagram steps={steps} branches={branches} alt={alt} />;
+  } else if (src) {
+    drawing = (
       <img
         src={src}
         alt={alt}
@@ -33,20 +42,24 @@ const Diagram = ({ src, alt, caption, width, height }) => (
         loading='lazy'
         className='w-full h-auto rounded-xl bg-white p-3'
       />
-    ) : (
-      <div className='diagram-slot flex items-center justify-center aspect-[16/9] w-full rounded-xl border-2 border-dashed border-secondary text-secondary text-center px-4'>
-        [WRITE ME] Diagram goes here
-      </div>
-    )}
-    {caption && (
-      <figcaption className='mt-3'>
-        <Prose>{caption}</Prose>
-      </figcaption>
-    )}
-  </figure>
-);
+    );
+  }
+
+  return (
+    <figure>
+      {drawing}
+      {caption && (
+        <figcaption className='mt-3'>
+          <Prose>{caption}</Prose>
+        </figcaption>
+      )}
+    </figure>
+  );
+};
 
 Diagram.propTypes = {
+  steps: PropTypes.array,
+  branches: PropTypes.array,
   src: PropTypes.string,
   alt: PropTypes.string,
   caption: PropTypes.string,
