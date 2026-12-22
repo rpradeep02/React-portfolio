@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/writing", "/writing/sample-post", "/work/conversation-sync"];
+const PAGES = ["/", "/writing", "/writing/sample-post", "/work/conversation-sync", "/crm-demo"];
 
 test.beforeEach(async ({ page }) => {
   // A test must never send a real email.

@@ -103,6 +103,19 @@ the star field for a CSS background. The 3D Earth stays, and loads only when the
 contact section scrolls into view. Lite mode is on by default on touch devices
 and screens narrower than 768 px, and the visitor's choice is remembered.
 
+## CRM demo page
+
+`/crm-demo` is not linked from the site yet. All its data comes through
+`src/data/crm/`:
+
+- `npm run dev` calls the separate `crm-agent` Rails API on `localhost:3000`. Start
+  that first with `ruby bin/dev` in its folder.
+- The built site never calls a backend. It will play recorded runs, and says so
+  until there are some.
+
+The API accepts `http://localhost:5173` only, so the dev server stops with an error
+if that port is busy.
+
 ## Contact form
 
 Messages are sent from the browser through EmailJS. The identifiers in

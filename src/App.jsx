@@ -20,6 +20,8 @@ const router = createBrowserRouter([
       { path: "/work/:slug", lazy: lazyPage(() => import("./pages/CaseStudy")) },
       { path: "/writing", element: <WritingList /> },
       { path: "/writing/:slug", lazy: lazyPage(() => import("./pages/WritingPost")) },
+      // Not linked from anywhere until its recordings are ready.
+      { path: "/crm-demo", lazy: lazyPage(() => import("./pages/CrmDemo")) },
       { path: "*", element: <NotFound /> },
     ],
   },
