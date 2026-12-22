@@ -8,22 +8,29 @@ import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 
 const Stars = () => {
   const ref = useRef();
+  const group = useRef();
+  const scroll = useRef(0);
   // 5001 values: three per star (5000 would leave one star with no position).
   const [sphere] = useState(() => random.inSphere(new Float32Array(5001), { radius: 1.2 }));
   const reducedMotion = usePrefersReducedMotion();
 
   useFrame((state, delta) => {
     if (reducedMotion) return;
-    ref.current.rotation.x -= delta / 10;
-    ref.current.rotation.y -= delta / 15;
+    // Drifts on its own, and flies past as the page scrolls.
+    ref.current.rotation.x -= delta / 40;
+    ref.current.rotation.y -= delta / 60;
+    const travel = window.scrollY / 5000;
+    scroll.current += (travel - scroll.current) * Math.min(1, delta * 5);
+    group.current.rotation.x = scroll.current * 0.9;
+    group.current.position.z = Math.sin(scroll.current) * 0.35;
   });
 
   return (
-    <group rotation={[0, 0, Math.PI / 4]}>
+    <group ref={group} rotation={[0, 0, Math.PI / 4]}>
       <Points ref={ref} positions={sphere} stride={3} frustumCulled>
         <PointMaterial
           transparent
-          color='#f272c8'
+          color='#cfc4ff'
           size={0.002}
           sizeAttenuation={true}
           depthWrite={false}

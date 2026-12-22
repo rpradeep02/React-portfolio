@@ -1,4 +1,3 @@
-import { Tilt } from "react-tilt";
 import { motion } from "framer-motion";
 import PropTypes from "prop-types";
 
@@ -7,15 +6,9 @@ import { github } from "../assets";
 import { projects } from "../constants";
 import { caseStudies } from "../content/library";
 import CaseStudyCard from "./CaseStudyCard";
+import LiveCard from "./LiveCard";
 import Section from "./Section";
-import { useIsTouch, usePrefersReducedMotion } from "../hooks/useMediaQuery";
-import { fadeIn, textVariant } from "../utils/motion";
-
-const TILT_OPTIONS = {
-  max: 45,
-  scale: 1,
-  speed: 450,
-};
+import { textVariant } from "../utils/motion";
 
 const ProjectCard = ({
   index,
@@ -25,20 +18,14 @@ const ProjectCard = ({
   image,
   source_code_link,
 }) => {
-  // No tilt on touch (it fires while a finger is scrolling) or with reduced motion.
-  const isTouch = useIsTouch();
-  const reducedMotion = usePrefersReducedMotion();
-  const tilt = !isTouch && !reducedMotion;
-  const Wrapper = tilt ? Tilt : "div";
-
   return (
-    <motion.div variants={fadeIn("right", "spring", index * 0.5, 0.75)}>
-      <Wrapper
-        {...(tilt && { options: TILT_OPTIONS })}
-        className='bg-tertiary p-4 rounded-2xl w-full h-full'
-      >
-        <div className='relative w-full h-[160px]'>
-          <img
+    <LiveCard index={index} className='panel p-4'>
+        <div className='relative w-full h-[200px] overflow-hidden rounded-xl'>
+          <motion.img
+            initial={{ scale: 1.35 }}
+            whileInView={{ scale: 1 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
             src={image}
             alt={`Screenshot of ${name}`}
             width={800}
@@ -80,8 +67,7 @@ const ProjectCard = ({
             </p>
           ))}
         </div>
-      </Wrapper>
-    </motion.div>
+    </LiveCard>
   );
 };
 

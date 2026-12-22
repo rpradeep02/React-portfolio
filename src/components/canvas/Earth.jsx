@@ -1,4 +1,5 @@
 import { Suspense, useRef } from "react";
+import PropTypes from "prop-types";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Preload, useGLTF } from "@react-three/drei";
 
@@ -18,13 +19,18 @@ const TOUCH_CAMERA_POSITION = [-4.33, 0, 6.5];
 // Radians per second; matches the OrbitControls autoRotate default.
 const SPIN_SPEED = 0.2;
 
-const Earth = () => {
+const Earth = ({ progress }) => {
   const earth = useGLTF("/planet/scene.glb", false);
   const isTouch = useIsTouch();
   const reducedMotion = usePrefersReducedMotion();
   const ref = useRef();
+  const size = useRef(reducedMotion ? 1 : 0.25);
 
+  // The planet arrives from far away as the section scrolls in.
   useFrame((_, delta) => {
+    const arrival = reducedMotion || !progress ? 1 : 0.25 + 0.75 * progress.get();
+    size.current += (arrival - size.current) * Math.min(1, delta * 6);
+    ref.current.scale.setScalar(2.5 * size.current);
     if (isTouch && !reducedMotion) ref.current.rotation.y += delta * SPIN_SPEED;
   });
 
@@ -38,7 +44,9 @@ const Earth = () => {
   );
 };
 
-const EarthCanvas = () => {
+Earth.propTypes = { progress: PropTypes.object };
+
+const EarthCanvas = ({ progress }) => {
   const isTouch = useIsTouch();
   const compact = useCompactLayout();
   const reducedMotion = usePrefersReducedMotion();
@@ -67,12 +75,14 @@ const EarthCanvas = () => {
             minPolarAngle={Math.PI / 2}
           />
         )}
-        <Earth />
+        <Earth progress={progress} />
 
         <Preload all />
       </Suspense>
     </Canvas>
   );
 };
+
+EarthCanvas.propTypes = { progress: PropTypes.object };
 
 export default EarthCanvas;

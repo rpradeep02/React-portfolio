@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, useScroll } from "framer-motion";
 import emailjs from "@emailjs/browser";
 
 import { styles } from "../styles";
@@ -47,6 +47,7 @@ const Contact = () => {
   const containerRef = useRef(null);
   // The Earth (WebGL context + model download) waits until this is on screen.
   const inView = useInView(containerRef, { once: true });
+  const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start end", "center center"] });
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -129,7 +130,7 @@ const Contact = () => {
       >
         <motion.div
           variants={slideIn("left", "tween", 0.2, 1)}
-          className='flex-[0.75] bg-black-100 p-8 rounded-2xl'
+          className='flex-[0.75] panel p-8'
         >
           <p className={styles.sectionSubText}>Get in touch</p>
           <h2 className={styles.sectionHeadText}>Contact Me.</h2>
@@ -222,7 +223,7 @@ const Contact = () => {
           variants={slideIn("right", "tween", 0.2, 1)}
           className='earth-box xl:flex-1 xl:h-auto md:h-[550px] h-[350px]'
         >
-          {inView && <EarthCanvas />}
+          {inView && <EarthCanvas progress={scrollYProgress} />}
         </motion.div>
       </div>
     </Section>
