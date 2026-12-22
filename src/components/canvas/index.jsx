@@ -1,6 +1,7 @@
 // The 3D scenes, loaded on demand: three.js is only downloaded when a canvas is
 // actually shown. Each one is guarded by an error boundary with a static fallback.
 import { lazy } from "react";
+import PropTypes from "prop-types";
 
 import CanvasGuard from "./CanvasGuard";
 import HeroImage from "../HeroImage";
@@ -15,7 +16,7 @@ const CssStars = () => (
   <div className='css-stars absolute inset-0 z-[-1]' aria-hidden='true' />
 );
 
-export const ComputersCanvas = () => (
+export const ComputersCanvas = ({ progress }) => (
   <CanvasGuard
     fallback={
       <div className='canvas-fallback h-full w-full flex items-center justify-center'>
@@ -23,11 +24,13 @@ export const ComputersCanvas = () => (
       </div>
     }
   >
-    <Computers />
+    <Computers progress={progress} />
   </CanvasGuard>
 );
 
-export const EarthCanvas = () => (
+ComputersCanvas.propTypes = { progress: PropTypes.object };
+
+export const EarthCanvas = ({ progress }) => (
   <CanvasGuard
     fallback={
       <img
@@ -40,9 +43,11 @@ export const EarthCanvas = () => (
       />
     }
   >
-    <Earth />
+    <Earth progress={progress} />
   </CanvasGuard>
 );
+
+EarthCanvas.propTypes = { progress: PropTypes.object };
 
 // Lite mode: a CSS background instead of a canvas that redraws every frame.
 export const StarsCanvas = () => {

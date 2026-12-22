@@ -1,8 +1,4 @@
 import {
-  crmIcon,
-  eventsIcon,
-  dataIcon,
-  authIcon,
   plansource,
   expense,
   gamehub,
@@ -35,16 +31,16 @@ export const profile = {
 
 export const navLinks = [
   {
+    id: "skills",
+    title: "Skills",
+  },
+  {
     id: "about",
     title: "About",
   },
   {
     id: "experience",
     title: "Experience",
-  },
-  {
-    id: "skills",
-    title: "Skills",
   },
   {
     id: "work",
@@ -56,33 +52,19 @@ export const navLinks = [
   },
 ];
 
-const services = [
-  {
-    title: "CRM integrations",
-    detail: "Salesforce, HubSpot, Dynamics",
-    icon: crmIcon,
-  },
-  {
-    title: "Event-driven systems",
-    detail: "Kafka, Elixir",
-    icon: eventsIcon,
-  },
-  {
-    title: "Rails APIs and data",
-    detail: "MySQL, PostgreSQL",
-    icon: dataIcon,
-  },
-  {
-    title: "Auth and SSO",
-    detail: "OAuth, token refresh",
-    icon: authIcon,
-  },
-];
+// The highlighted card at the top of Skills.
+const aiSkills = {
+  title: "AI engineering",
+  text: "I helped build an AI agent at work that opens, reviews and merges pull requests.",
+  skills: ["LLM evals", "RAG", "AI guardrails", "Agentic AI workflows", "AI harnesses"],
+  tools: ["Claude Code", "GitHub Copilot", "Augment", "Intent", "Catalyst"],
+  certified: ["Agentic architecture", "Tool design and MCP", "Prompt engineering", "Context management"],
+};
 
 const skillGroups = [
   {
     category: "Languages",
-    skills: ["Ruby", "Elixir", "Erlang", "JavaScript"],
+    skills: ["Ruby", "Elixir", "Erlang", "TypeScript", "JavaScript"],
   },
   {
     category: "Frameworks",
@@ -125,20 +107,20 @@ const experiences = [
     icon: bounteous,
     iconBg: "#383E56",
     date: "June 2025 - Present",
+    // What the card shows first. `points` below are the full details.
+    summary: {
+      big: "70% fewer",
+      text: "sign-in failures across Salesforce, Dynamics and HubSpot.",
+      short: ["Kafka sync for millions of CRM events a day", "CRM records synced 75% faster", "An AI agent that opens, reviews and merges pull requests"],
+    },
     points: [
-      // TODO(Pradeep): number: duplicate-refresh failures per day, before and after.
-      "Enhanced OAuth integrations across Salesforce, Dynamics, and HubSpot with Redis mutex locking, token introspection, and authentication flow improvements.",
-      // TODO(Pradeep): number: CRM activities or Kafka messages synced per day.
-      "Added a Kafka consumer library to our Elixir repository, using Kafka messages to streamline CRM activity syncing, including support for custom objects.",
-      // TODO(Pradeep): number: customer orgs or requests per day, or sync time before and after.
-      "Developed a public API endpoint that combines CRM records such as opportunities, accounts, and leads, for faster, more reliable syncing between SalesLoft and external CRM platforms.",
-      // TODO(Pradeep): number: meetings or recordings synced to Salesforce.
-      "Enhanced SalesLoft's Conversation Intelligence by improving how AI-processed meeting recordings and transcriptions are synced to Salesforce. This included adding timestamps and summaries so that all conversation insights are easily accessible.",
-      // TODO(Pradeep): number: sync error rate before and after.
-      "Improved error handling and observability within our CRM sync processes, increasing system resilience and data accuracy for users managing high-volume integrations.",
-      "Implemented Salesforce External Client App (ECA) integration for secure OAuth-based connectivity.",
-      // TODO(Pradeep): number: how many services were upgraded.
-      "Upgraded our Elixir and Erlang environments (Elixir from 1.15 to 1.16 and Erlang from 23 to 24) to ensure a more stable and efficient system.",
+      "Designed a Kafka-based CRM activity sync with custom object support, processing millions of events per day.",
+      "Hardened OAuth flows for Salesforce, Dynamics, and HubSpot using Redis mutex locking and token introspection, eliminating token-refresh race conditions and cutting auth-related failures by 70%.",
+      "Contributed to implementing an agentic AI harness that opens, reviews, and merges pull requests, including automated handling of review comments.",
+      "Built public pollers that improved sync speed by 75% for opportunities, accounts, and leads.",
+      "Delivered Salesforce External Client App (ECA) integration, enabling secure OAuth connectivity for customers ahead of Salesforce's deprecation timeline.",
+      "Synced AI-processed meeting recordings and transcripts to Salesforce with timestamps and summaries.",
+      "Upgraded Elixir 1.15 to 1.16 and Erlang 23 to 24 across 2 services with no production incidents.",
     ],
   },
   {
@@ -147,6 +129,12 @@ const experiences = [
     icon: csod,
     iconBg: "#383E56",
     date: "Oct 2023 - June 2025",
+    // What the card shows first. `points` below are the full details.
+    summary: {
+      big: "Single sign-on",
+      text: "work that made customer onboarding smoother.",
+      short: ["Skills kept in sync between two apps", "Content limited to chosen user groups", "Support for more languages"],
+    },
     points: [
       // TODO(Pradeep): number: customer orgs using SSO, or onboarding time saved.
       "Worked on Single Sign-On (SSO), improving user authentication and streamlining onboarding processes.",
@@ -165,11 +153,15 @@ const experiences = [
     icon: plansource,
     iconBg: "#383E56",
     date: "Apr 2023 - Oct 2023",
+    // What the card shows first. `points` below are the full details.
+    summary: {
+      big: "30% less",
+      text: "operations time, with a feature I presented to senior leaders.",
+      short: ["Scripts that replaced manual tasks", "Better RSpec coverage"],
+    },
     points: [
       // TODO(Pradeep): check you can explain how the 30% was measured.
       "Presented a complex feature to CPTO and SVP Engineering, that helped customers create Benefit templates faster and reduced the operations time by 30%.",
-      // TODO(Pradeep): number: query or page time before and after.
-      "Improved database performance through query optimization and indexing.",
       // TODO(Pradeep): number: test coverage before and after.
       "Improved coverages of RSpec and Unit tests on the code base.",
       // TODO(Pradeep): number: manual hours saved.
@@ -182,6 +174,12 @@ const experiences = [
     icon: plansource,
     iconBg: "#E6DEDD",
     date: "Apr 2021 - Mar 2023",
+    // What the card shows first. `points` below are the full details.
+    summary: {
+      big: "Faster AI",
+      text: "features, by improving the code behind them.",
+      short: ["Technical debt cleared with RSpec", "More unit test coverage"],
+    },
     points: [
       // TODO(Pradeep): number: how much faster the AI features became.
       "Optimized code to improve the performance of AI features.",
@@ -194,6 +192,12 @@ const experiences = [
     icon: mountblue,
     iconBg: "#383E56",
     date: "Jan 2021 - Mar 2021",
+    // What the card shows first. `points` below are the full details.
+    summary: {
+      big: "First Rails apps",
+      text: "an online shop and a blog.",
+      short: ["Charts for IPL cricket match data", "Trained in Rails, JavaScript and PostgreSQL"],
+    },
     points: [
       "Developed a robust E-Commerce site and blog utilizing Ruby on Rails as the backend framework.",
       "Developed a Ruby-based IPL data project incorporating JavaScript for interactive data visualization of IPL matches.",
@@ -205,7 +209,13 @@ const experiences = [
     company_name: "Solartis LLC",
     icon: solartis,
     iconBg: "#E6DEDD",
-    date: "May 2019 - May 2020",
+    date: "June 2019 - June 2020",
+    // What the card shows first. `points` below are the full details.
+    summary: {
+      big: "Clean data",
+      text: "checked with Optimix before delivery.",
+      short: [],
+    },
     points: [
       "Responsible for ensuring the delivery of high-quality products through data verification using Optimix.",
     ],
@@ -215,8 +225,7 @@ const experiences = [
 const certifications = [
   {
     name: "Claude Certified Architect - Foundations",
-    // TODO(Pradeep): the public Credly badge URL.
-    url: "",
+    url: "https://www.credly.com/badges/f5ca184d-1ef4-42ae-8e9e-9886e7d2adaa/linked_in_profile",
   },
 ];
 
@@ -323,4 +332,4 @@ const projects = [
   },
 ];
 
-export { services, skillGroups, experiences, certifications, projects };
+export { aiSkills, skillGroups, experiences, certifications, projects };
