@@ -45,6 +45,7 @@ npm run dev
 | `npm run lighthouse` | Runs Lighthouse CI on `dist/` (build first, needs Chrome) |
 
 The first time, download the test browser with `npx playwright install webkit`.
+The click tests use the Google Chrome installed on your computer.
 
 ## Where to edit content
 
