@@ -1,8 +1,4 @@
 import {
-  crmIcon,
-  eventsIcon,
-  dataIcon,
-  authIcon,
   plansource,
   expense,
   gamehub,
@@ -35,6 +31,10 @@ export const profile = {
 
 export const navLinks = [
   {
+    id: "skills",
+    title: "Skills",
+  },
+  {
     id: "about",
     title: "About",
   },
@@ -43,39 +43,12 @@ export const navLinks = [
     title: "Experience",
   },
   {
-    id: "skills",
-    title: "Skills",
-  },
-  {
     id: "work",
     title: "Work",
   },
   {
     id: "contact",
     title: "Contact",
-  },
-];
-
-const services = [
-  {
-    title: "CRM integrations",
-    detail: "Salesforce, HubSpot, Dynamics",
-    icon: crmIcon,
-  },
-  {
-    title: "Event-driven systems",
-    detail: "Kafka, Elixir",
-    icon: eventsIcon,
-  },
-  {
-    title: "Rails APIs and data",
-    detail: "MySQL, PostgreSQL",
-    icon: dataIcon,
-  },
-  {
-    title: "Auth and SSO",
-    detail: "OAuth, token refresh",
-    icon: authIcon,
   },
 ];
 
@@ -125,6 +98,12 @@ const experiences = [
     icon: bounteous,
     iconBg: "#383E56",
     date: "June 2025 - Present",
+    // What the card shows first. `points` below are the full details.
+    summary: {
+      big: "70% fewer",
+      text: "sign-in failures across Salesforce, Dynamics and HubSpot.",
+      short: ["Kafka sync for millions of CRM events a day", "CRM records synced 75% faster", "Elixir and Erlang upgraded with no incidents"],
+    },
     points: [
       // TODO(Pradeep): number: duplicate-refresh failures per day, before and after.
       "Enhanced OAuth integrations across Salesforce, Dynamics, and HubSpot with Redis mutex locking, token introspection, and authentication flow improvements.",
@@ -147,6 +126,12 @@ const experiences = [
     icon: csod,
     iconBg: "#383E56",
     date: "Oct 2023 - June 2025",
+    // What the card shows first. `points` below are the full details.
+    summary: {
+      big: "Single sign-on",
+      text: "work that made customer onboarding smoother.",
+      short: ["Skills kept in sync between two apps", "Content limited to chosen user groups", "Support for more languages"],
+    },
     points: [
       // TODO(Pradeep): number: customer orgs using SSO, or onboarding time saved.
       "Worked on Single Sign-On (SSO), improving user authentication and streamlining onboarding processes.",
@@ -165,6 +150,12 @@ const experiences = [
     icon: plansource,
     iconBg: "#383E56",
     date: "Apr 2023 - Oct 2023",
+    // What the card shows first. `points` below are the full details.
+    summary: {
+      big: "30% less",
+      text: "operations time, with a feature I presented to senior leaders.",
+      short: ["Faster database queries", "Scripts that replaced manual tasks", "Better RSpec coverage"],
+    },
     points: [
       // TODO(Pradeep): check you can explain how the 30% was measured.
       "Presented a complex feature to CPTO and SVP Engineering, that helped customers create Benefit templates faster and reduced the operations time by 30%.",
@@ -182,6 +173,12 @@ const experiences = [
     icon: plansource,
     iconBg: "#E6DEDD",
     date: "Apr 2021 - Mar 2023",
+    // What the card shows first. `points` below are the full details.
+    summary: {
+      big: "Faster AI",
+      text: "features, by improving the code behind them.",
+      short: ["Technical debt cleared with RSpec", "More unit test coverage"],
+    },
     points: [
       // TODO(Pradeep): number: how much faster the AI features became.
       "Optimized code to improve the performance of AI features.",
@@ -194,6 +191,12 @@ const experiences = [
     icon: mountblue,
     iconBg: "#383E56",
     date: "Jan 2021 - Mar 2021",
+    // What the card shows first. `points` below are the full details.
+    summary: {
+      big: "First Rails apps",
+      text: "an online shop and a blog.",
+      short: ["Charts for IPL cricket match data", "Trained in Rails, JavaScript and PostgreSQL"],
+    },
     points: [
       "Developed a robust E-Commerce site and blog utilizing Ruby on Rails as the backend framework.",
       "Developed a Ruby-based IPL data project incorporating JavaScript for interactive data visualization of IPL matches.",
@@ -206,6 +209,12 @@ const experiences = [
     icon: solartis,
     iconBg: "#E6DEDD",
     date: "May 2019 - May 2020",
+    // What the card shows first. `points` below are the full details.
+    summary: {
+      big: "Clean data",
+      text: "checked with Optimix before delivery.",
+      short: [],
+    },
     points: [
       "Responsible for ensuring the delivery of high-quality products through data verification using Optimix.",
     ],
@@ -323,4 +332,4 @@ const projects = [
   },
 ];
 
-export { services, skillGroups, experiences, certifications, projects };
+export { skillGroups, experiences, certifications, projects };

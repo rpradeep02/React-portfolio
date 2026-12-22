@@ -27,6 +27,10 @@ export const usePrefersReducedMotion = () =>
 // Layout and performance choices that depend on the device, not on lite mode.
 export const useCompactLayout = () => useMediaQuery(COMPACT_QUERY);
 
+// Room for a pinned job card below the nav, even with its details open.
+export const useTallWindow = () =>
+  useMediaQuery("(min-height: 880px), (min-width: 1280px) and (min-height: 750px)");
+
 // Lite mode (static computer image and stars; only the Earth stays 3D). Until
 // the visitor uses the switch, it follows the device.
 const STORAGE_KEY = "lite-mode";

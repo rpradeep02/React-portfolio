@@ -96,6 +96,22 @@ served at `/work/<slug>`, and `src/content/<slug>.md` at `/writing/<slug>`.
   JavaScript, so never put private notes in a draft.
 - The Writing link appears in the navigation once a post is visible.
 
+## Home page scroll animation
+
+On a computer, the first screen is pinned while the camera flies into the 3D
+monitor (`Journey.jsx` and `canvas/ScrollCamera.jsx`). The results shown there are
+in `src/constants/results.js`. Phones and Lite mode get a zoom on the static image
+instead. People who turn motion off get a still page with the same content.
+
+Job cards show `summary` first and `points` under "Show details"; both are in
+`src/constants/index.js`.
+
+## Ask about me
+
+The chat in `src/components/ask/` is a design for now: its answers are written by
+hand in `questions.js`, and a typed question gets a "design preview" reply. Do not
+put it on the live site until the real assistant is connected.
+
 ## Lite mode
 
 The switch in the navigation swaps the 3D computer for a static hero image and

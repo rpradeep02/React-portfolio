@@ -5,6 +5,10 @@ import { profile } from '../constants';
 import { useCompactLayout, useLiteMode } from '../hooks/useMediaQuery';
 import { ComputersCanvas } from './canvas';
 import HeroImage from './HeroImage';
+import Journey from './Journey';
+import ZoomOnScroll from './ZoomOnScroll';
+import { useAsk } from './ask/context';
+import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
 
 const HERO_LINKS = [
   { label: 'Resume', href: profile.resumeUrl, primary: true },
@@ -15,10 +19,17 @@ const HERO_LINKS = [
 
 const BUTTON = 'inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl border font-bold text-[15px]';
 
-const HeroLinks = () => (
+const HeroLinks = () => {
+  const { openChat } = useAsk();
+  return (
   // pointer-events-auto: on desktop the rest of the intro lets the mouse
   // through to the 3D computer behind it.
   <ul className='hero-links list-none flex flex-wrap gap-3 mt-5 w-fit pointer-events-auto'>
+    <li>
+      <button type='button' onClick={() => openChat()} className={`focus-ring ${BUTTON} bg-white border-white text-primary`}>
+        Ask my AI
+      </button>
+    </li>
     {HERO_LINKS.map(({ label, href, primary, external }) => {
       // A link without a URL yet: visible only while developing.
       if (!href) {
@@ -46,7 +57,8 @@ const HeroLinks = () => (
       );
     })}
   </ul>
-);
+  );
+};
 
 const HeroIntro = () => (
   <div className='flex flex-row gap-5'>
@@ -74,11 +86,12 @@ const HeroIntro = () => (
 );
 
 const ScrollHint = () => (
-  <Link to='/#about' className='hero-scroll pointer-events-auto' aria-label='Scroll to About'>
-    <div className='w-[35px] h-[64px] rounded-3xl border-4 border-secondary flex justify-center items-start p-2'>
+  <Link to='/#skills' className='hero-scroll focus-ring rounded-xl pointer-events-auto flex flex-col items-center gap-2 text-white font-bold text-[15px]'>
+    See my skills
+    <div className='w-[30px] h-[52px] rounded-3xl border-4 border-secondary flex justify-center items-start p-2'>
       <motion.div
         animate={{
-          y: [0, 24, 0],
+          y: [0, 14, 0],
         }}
         transition={{
           duration: 1.5,
@@ -94,16 +107,19 @@ const ScrollHint = () => (
 const Hero = () => {
   const lite = useLiteMode();
   const compact = useCompactLayout();
+  const reducedMotion = usePrefersReducedMotion();
 
   // Phones, tablets and lite mode: text, then the computer (a static image in
   // lite mode), then the scroll hint, all in normal flow.
   if (lite || compact) {
     return (
-      <section className='relative w-full min-h-[100svh] mx-auto flex flex-col'>
+      <section className='relative w-full min-h-[100svh] mx-auto flex flex-col overflow-x-clip bg-hero-pattern bg-cover bg-center'>
         <div className={`hero-lite-body ${styles.paddingX} w-full max-w-7xl mx-auto flex-1 flex flex-col justify-center gap-6`}>
           <HeroIntro />
           {lite ? (
-            <HeroImage className='hero-image block w-full max-w-2xl h-auto mx-auto' />
+            <ZoomOnScroll>
+              <HeroImage className='hero-image block w-full max-w-2xl h-auto mx-auto' />
+            </ZoomOnScroll>
           ) : (
             <div className='hero-model w-full max-w-2xl h-[280px] mx-auto'>
               <ComputersCanvas />
@@ -117,20 +133,26 @@ const Hero = () => {
     );
   }
 
-  return (
-    <section className='relative w-full min-h-[100svh] mx-auto'>
-      {/* Above the canvas so the buttons can be clicked. */}
-      <div className={`hero-desktop-intro absolute inset-x-0 top-[100px] z-10 max-w-7xl mx-auto ${styles.paddingX} pointer-events-none`}>
-        <HeroIntro />
-      </div>
+  const intro = (
+    <div className={`hero-desktop-intro absolute inset-x-0 top-[100px] z-10 max-w-7xl mx-auto ${styles.paddingX} pointer-events-none`}>
+      <HeroIntro />
+    </div>
+  );
+  const hint = (
+    <div className='absolute z-10 bottom-6 w-full flex justify-center items-center pointer-events-none'>
+      <ScrollHint />
+    </div>
+  );
+  if (!reducedMotion) return <Journey intro={intro} hint={hint} />;
 
+  return (
+    <section className='relative w-full min-h-[100svh] mx-auto bg-hero-pattern bg-cover bg-center'>
+      {intro}
       <div className='hero-canvas absolute inset-0'>
         <ComputersCanvas />
       </div>
 
-      <div className='absolute z-10 xs:bottom-10 bottom-32 w-full flex justify-center items-center pointer-events-none'>
-        <ScrollHint />
-      </div>
+      {hint}
     </section>
   );
 };
