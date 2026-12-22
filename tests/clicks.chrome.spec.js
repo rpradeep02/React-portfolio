@@ -62,16 +62,24 @@ test("a card never catches a click outside itself", async ({ page }) => {
 });
 
 test("nothing covers a link or button once it is on screen", async ({ page }) => {
+  // Every link and button in turn, on a machine that may be slow.
+  test.setTimeout(90_000);
   const covered = await page.evaluate(async () => {
     const wrong = [];
     const items = [...document.querySelectorAll("main a, main button")];
     // Checked before scrolling: the first screen fades out as you scroll.
     const firstScreen = items.filter((item) => item.getBoundingClientRect().bottom <= innerHeight);
     for (const item of items) {
-      if (!firstScreen.includes(item)) item.scrollIntoView({ block: "center", behavior: "instant" });
-      await new Promise((done) => setTimeout(done, 900));
-      const box = item.getBoundingClientRect();
-      const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      // Sections fade in, and pictures that load late can move the page. So give
+      // each one 5 seconds to become clickable: something in the way stays there.
+      const deadline = performance.now() + 5000;
+      let top;
+      do {
+        if (!firstScreen.includes(item)) item.scrollIntoView({ block: "center", behavior: "instant" });
+        await new Promise((done) => setTimeout(done, 100));
+        const box = item.getBoundingClientRect();
+        top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      } while (!item.contains(top) && performance.now() < deadline);
       if (!item.contains(top)) wrong.push(`${item.getAttribute("aria-label") ?? item.textContent}: ${top?.className}`);
     }
     return wrong;
