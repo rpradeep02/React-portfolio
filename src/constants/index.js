@@ -157,13 +157,11 @@ const experiences = [
     summary: {
       big: "30% less",
       text: "operations time, with a feature I presented to senior leaders.",
-      short: ["Faster database queries", "Scripts that replaced manual tasks", "Better RSpec coverage"],
+      short: ["Scripts that replaced manual tasks", "Better RSpec coverage"],
     },
     points: [
       // TODO(Pradeep): check you can explain how the 30% was measured.
       "Presented a complex feature to CPTO and SVP Engineering, that helped customers create Benefit templates faster and reduced the operations time by 30%.",
-      // TODO(Pradeep): number: query or page time before and after.
-      "Improved database performance through query optimization and indexing.",
       // TODO(Pradeep): number: test coverage before and after.
       "Improved coverages of RSpec and Unit tests on the code base.",
       // TODO(Pradeep): number: manual hours saved.
