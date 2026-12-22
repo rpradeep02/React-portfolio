@@ -534,3 +534,13 @@
 @media (prefers-reduced-motion: reduce) {
   .sway, .pulse, .spin, .event, .ping, .row, .token { animation: none !important; }
 }
+
+/* The highlighted AI card: a slow light moves across the brand purple. */
+.ai-card {
+  background: linear-gradient(110deg, #4c22a8 0%, #7438e8 45%, #4c22a8 90%);
+  background-size: 220% 100%;
+  box-shadow: 0 20px 80px -20px rgba(145, 94, 255, 0.55);
+  animation: ai-light 9s ease-in-out infinite alternate;
+}
+@keyframes ai-light { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { .ai-card { animation: none !important; } }

@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import PropTypes from "prop-types";
 
 import { styles } from "../styles";
-import { experiences, certifications } from "../constants";
+import { experiences } from "../constants";
 import Section from "./Section";
 import { useCompactLayout, usePrefersReducedMotion, useTallWindow } from "../hooks/useMediaQuery";
 import { textVariant } from "../utils/motion";
@@ -130,22 +130,6 @@ const Experience = () => {
       </motion.div>
 
       {compact || reducedMotion || !tall ? <JobList /> : <JobStack />}
-
-      <div className='mt-16 flex flex-col items-center text-center'>
-        <h3 className='text-white text-[24px] font-bold'>Certifications</h3>
-        <ul className='list-none mt-4 flex flex-wrap justify-center gap-4'>
-          {certifications.map((certification) => (
-            <li key={certification.name} className='panel px-6 py-4 flex flex-wrap items-center justify-center gap-x-4'>
-              <span className='text-white text-[16px] font-medium'>{certification.name}</span>
-              {certification.url && (
-                <a href={certification.url} target='_blank' rel='noopener noreferrer' aria-label={`View the ${certification.name} badge on Credly (opens in a new tab)`} className='inline-flex items-center min-h-[44px] text-accent font-bold underline'>
-                  View badge
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
-      </div>
     </Section>
   );
 };
