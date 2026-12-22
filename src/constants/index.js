@@ -100,8 +100,6 @@ const skillGroups = [
 // TODO(Pradeep): the PlanSource dates match your resume. Check the other dates.
 const experiences = [
   {
-    // TODO(Pradeep): the hero and nav say "Senior Backend Engineer". Check that
-    // this title and company match your resume.
     title: "Senior Software Engineer",
     company_name: "Bounteous x Accolite",
     icon: bounteous,

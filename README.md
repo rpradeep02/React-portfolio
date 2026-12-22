@@ -1,7 +1,7 @@
 # Pradeep Kumar, portfolio
 
-The personal site of Pradeep Kumar, Senior Backend Engineer (Ruby on Rails,
-Elixir). It covers work experience, skills, certifications, earlier projects and
+The personal site of Pradeep Kumar, Senior Software Engineer (Ruby on Rails,
+Elixir, React). It covers work experience, skills, certifications, earlier projects and
 a contact form. It is a static React app with no backend of its own, deployed on
 Vercel.
 

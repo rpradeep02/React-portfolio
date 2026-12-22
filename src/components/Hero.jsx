@@ -62,7 +62,7 @@ const HeroIntro = () => (
         Hi, I&apos;m <span className='text-[#915EFF]'>Pradeep</span>
       </p>
       <h1 className='hero-title text-white font-black text-[36px] sm:text-[44px] lg:text-[56px] leading-[1.15]'>
-        Senior Backend Engineer
+        Senior Software Engineer
       </h1>
       <p className='hero-subtitle mt-2 max-w-2xl text-white-100 font-medium text-[16px] sm:text-[20px] leading-normal'>
         Ruby on Rails, Elixir, React and TypeScript. I build CRM integrations and event-driven sync at SalesLoft.
