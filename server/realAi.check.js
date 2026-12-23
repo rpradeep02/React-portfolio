@@ -5,6 +5,8 @@ if (!site) {
   console.error("Usage: npm run test:ai -- https://the-test-copy.vercel.app");
   process.exit(1);
 }
+// Optional: only the questions with these words, to save the day's questions.
+const only = new RegExp(process.argv[3] ?? "", "i");
 // Slow enough for our limit per visitor and for Groq's tokens per minute.
 const PAUSE_MS = 17_000;
 
@@ -59,7 +61,8 @@ const CASES = [
 ];
 
 let failed = 0;
-for (const [i, { q, history, status, has, not }] of CASES.entries()) {
+const chosen = CASES.filter(({ q }) => only.test(q));
+for (const [i, { q, history, status, has, not }] of chosen.entries()) {
   if (i) await new Promise((done) => setTimeout(done, PAUSE_MS));
   const response = await fetch(`${site}/api/ask`, {
     method: "POST",
@@ -71,5 +74,5 @@ for (const [i, { q, history, status, has, not }] of CASES.entries()) {
   if (!ok) failed += 1;
   console.log(`${ok ? "ok  " : "FAIL"} ${q}\n     [${result.status}] ${result.answer}\n`);
 }
-console.log(`${CASES.length - failed} of ${CASES.length} passed`);
+console.log(`${chosen.length - failed} of ${chosen.length} passed`);
 process.exitCode = failed ? 1 : 0;

@@ -135,7 +135,11 @@ this after changing the facts or the rules, with the address of a Vercel test co
 
 ```
 npm run test:ai -- https://the-test-copy.vercel.app
+npm run test:ai -- https://the-test-copy.vercel.app "kafka|salary"
 ```
+
+The second one asks only the questions with those words. Prefer it for a small change: the
+live site shares the same daily limit, so a full run can leave visitors without the AI.
 
 It takes about 8 minutes and uses 28 of the day's 100 questions. One visitor can ask 30 a
 day, so use a fresh test copy each time. Read the answers
