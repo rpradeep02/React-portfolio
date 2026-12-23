@@ -1,9 +1,8 @@
-import { Suspense, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import PropTypes from "prop-types";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { addAfterEffect, Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, Preload, useGLTF } from "@react-three/drei";
 
-import CanvasLoader from "../Loader";
 import { useContextLossFallback } from "./contextLoss";
 import {
   useCompactLayout,
@@ -19,12 +18,33 @@ const TOUCH_CAMERA_POSITION = [-4.33, 0, 6.5];
 // Radians per second; matches the OrbitControls autoRotate default.
 const SPIN_SPEED = 0.2;
 
-const Earth = ({ progress }) => {
+// Calls onDrawn once the middle of the canvas, where the planet is, has a pixel
+// in it. Some phones run the 3D code without an error and still draw nothing.
+const useDrawn = (onDrawn) => {
+  const gl = useThree((state) => state.gl);
+  useEffect(() => {
+    const pixel = new Uint8Array(4);
+    let frames = 0;
+    const stop = addAfterEffect(() => {
+      const context = gl.getContext();
+      const { drawingBufferWidth: width, drawingBufferHeight: height } = context;
+      context.readPixels(width >> 1, height >> 1, 1, 1, context.RGBA, context.UNSIGNED_BYTE, pixel);
+      if (pixel[3] > 0) onDrawn();
+      frames += 1;
+      if (pixel[3] > 0 || frames > 600) stop();
+    });
+    return stop;
+  }, [gl, onDrawn]);
+};
+
+const Earth = ({ progress, onDrawn }) => {
   const earth = useGLTF("/planet/scene.glb", false);
   const isTouch = useIsTouch();
   const reducedMotion = usePrefersReducedMotion();
   const ref = useRef();
   const size = useRef(reducedMotion ? 1 : 0.25);
+
+  useDrawn(onDrawn);
 
   // The planet arrives from far away as the section scrolls in.
   useFrame((_, delta) => {
@@ -44,9 +64,9 @@ const Earth = ({ progress }) => {
   );
 };
 
-Earth.propTypes = { progress: PropTypes.object };
+Earth.propTypes = { progress: PropTypes.object, onDrawn: PropTypes.func.isRequired };
 
-const EarthCanvas = ({ progress }) => {
+const EarthCanvas = ({ progress, onDrawn }) => {
   const isTouch = useIsTouch();
   const compact = useCompactLayout();
   const reducedMotion = usePrefersReducedMotion();
@@ -65,7 +85,7 @@ const EarthCanvas = ({ progress }) => {
       }}
       onCreated={onCreated}
     >
-      <Suspense fallback={<CanvasLoader />}>
+      <Suspense fallback={null}>
         {/* No OrbitControls on touch: finger drags must scroll the page. */}
         {!isTouch && (
           <OrbitControls
@@ -75,7 +95,7 @@ const EarthCanvas = ({ progress }) => {
             minPolarAngle={Math.PI / 2}
           />
         )}
-        <Earth progress={progress} />
+        <Earth progress={progress} onDrawn={onDrawn} />
 
         <Preload all />
       </Suspense>
@@ -83,6 +103,6 @@ const EarthCanvas = ({ progress }) => {
   );
 };
 
-EarthCanvas.propTypes = { progress: PropTypes.object };
+EarthCanvas.propTypes = { progress: PropTypes.object, onDrawn: PropTypes.func.isRequired };
 
 export default EarthCanvas;

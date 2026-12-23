@@ -121,8 +121,9 @@ What keeps it safe:
 
 - The key stays on the server. The browser never sees it.
 - The server drops any answer with a number, address or link that is not in the facts.
-- For unknown or off-topic questions, visitors see fixed text and not the AI's words.
-- Each visitor gets 5 questions a minute and 20 a day. Groq's free plan allows about
+- Greetings and polite refusals are the AI's own words, but short, and they pass the same
+  check. If one fails, visitors see fixed text instead.
+- Each visitor gets 5 questions a minute and 30 a day. Groq's free plan allows about
   100 a day for everyone together.
 - Questions are never logged here. Groq may keep them for up to 30 days, unless Zero
   Data Retention is on.
@@ -136,8 +137,8 @@ this after changing the facts or the rules, with the address of a Vercel test co
 npm run test:ai -- https://the-test-copy.vercel.app
 ```
 
-It takes about 6 minutes and uses 20 of the day's 100 questions. That is also the most one
-visitor can ask in a day, so use a fresh test copy each time. Read the answers
+It takes about 8 minutes and uses 25 of the day's 100 questions. One visitor can ask 30 a
+day, so use a fresh test copy each time. Read the answers
 too: a rule can pass while the wording is still wrong.
 
 ### Turn the AI on
@@ -150,7 +151,7 @@ Until this is done, typed questions say the AI isn't available.
    `GROQ_API_KEY`, marked as secret or sensitive.
 4. Redeploy. A new key only works in new deployments.
 5. Recommended: add a rate limit rule in the Vercel firewall for the path `/api/ask`,
-   10 requests per 10 minutes for each IP address. The limits in the code are kept in
+   20 requests per 10 minutes for each IP address. The limits in the code are kept in
    memory, so they are only a first line.
 
 To try it on your computer, put `GROQ_API_KEY=...` in a file named `.env.local` and run
@@ -161,7 +162,7 @@ the key in the website.
 
 The switch in the navigation swaps the 3D computer for a static hero image and
 the star field for a CSS background. The 3D Earth stays, and loads only when the
-contact section scrolls into view. Lite mode is on by default on touch devices
+contact section is near. A picture of it shows until the 3D one is really drawn. Lite mode is on by default on touch devices
 and screens narrower than 768 px, and the visitor's choice is remembered.
 
 ## Contact form

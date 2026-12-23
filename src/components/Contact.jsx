@@ -45,8 +45,8 @@ const findErrors = ({ name, email, message }) => {
 
 const Contact = () => {
   const containerRef = useRef(null);
-  // The Earth (WebGL context + model download) waits until this is on screen.
-  const inView = useInView(containerRef, { once: true });
+  // The Earth (WebGL context + model download) waits until this is nearly on screen.
+  const inView = useInView(containerRef, { once: true, margin: "0px 0px 600px 0px" });
   const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start end", "center center"] });
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});

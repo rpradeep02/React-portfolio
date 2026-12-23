@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import PropTypes from "prop-types";
 
 import { AskContext } from "./context";
@@ -43,7 +43,21 @@ const AskProvider = ({ children }) => {
           Ask about me
         </button>
       )}
-      <AnimatePresence>{open && <ChatPanel first={first} onClose={closeChat} />}</AnimatePresence>
+      <AnimatePresence>
+        {/* Phones only: dims the page behind the chat. Tapping it closes the chat. */}
+        {open && (
+          <motion.div
+            key='shade'
+            aria-hidden='true'
+            onClick={closeChat}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className='sm:hidden fixed inset-0 z-[39] bg-primary/80'
+          />
+        )}
+        {open && <ChatPanel key='chat' first={first} onClose={closeChat} />}
+      </AnimatePresence>
     </AskContext.Provider>
   );
 };

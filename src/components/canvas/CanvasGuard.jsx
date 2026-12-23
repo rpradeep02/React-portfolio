@@ -12,6 +12,10 @@ class CanvasGuard extends Component {
     return { failed: true };
   }
 
+  componentDidUpdate(_, before) {
+    if (this.state.failed && !before.failed) this.props.onFail?.();
+  }
+
   fail = () => this.setState({ failed: true });
 
   render() {
@@ -28,7 +32,8 @@ class CanvasGuard extends Component {
 
 CanvasGuard.propTypes = {
   children: PropTypes.node.isRequired,
-  fallback: PropTypes.node.isRequired,
+  fallback: PropTypes.node,
+  onFail: PropTypes.func,
 };
 
 export default CanvasGuard;
