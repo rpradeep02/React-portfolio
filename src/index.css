@@ -488,6 +488,15 @@
   border-radius: 24px;
 }
 
+/* The chat window */
+.chat-panel {
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  width: min(420px, calc(100vw - 2rem));
+  height: min(660px, calc(100svh - 2rem));
+  box-shadow: 0 30px 80px rgba(5, 8, 22, 0.8);
+}
+
 /* Room between the pinned job cards, so each one can be read before the next. */
 .job-slot { margin-bottom: 42vh; }
 .job-slot:last-child { margin-bottom: 0; }

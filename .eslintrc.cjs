@@ -27,7 +27,7 @@ module.exports = {
     },
     {
       // Files that run in Node.
-      files: ['*.config.js', 'scripts/**/*.js', 'tests/**/*.js'],
+      files: ['*.config.js', 'scripts/**/*.js', 'tests/**/*.js', 'server/**/*.js', 'api/**/*.js'],
       env: { node: true },
     },
   ],
