@@ -1,7 +1,7 @@
 # Pradeep Kumar, portfolio
 
-The personal site of Pradeep Kumar, Senior Backend Engineer (Ruby on Rails,
-Elixir). It covers work experience, skills, certifications, earlier projects and
+The personal site of Pradeep Kumar, Senior Software Engineer (Ruby on Rails,
+Elixir, React). It covers work experience, skills, certifications, earlier projects and
 a contact form. It is a static React app with no backend of its own, deployed on
 Vercel.
 
@@ -45,6 +45,7 @@ npm run dev
 | `npm run lighthouse` | Runs Lighthouse CI on `dist/` (build first, needs Chrome) |
 
 The first time, download the test browser with `npx playwright install webkit`.
+The click tests use the Google Chrome installed on your computer.
 
 ## Where to edit content
 

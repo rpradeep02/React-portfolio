@@ -2,6 +2,9 @@ import { defineConfig, devices } from "@playwright/test";
 
 const URL = "http://127.0.0.1:4173";
 
+// Uses the Google Chrome on this computer. GitHub's runners have it too.
+const CHROME = /\.chrome\.spec\.js$/;
+
 // Safari's engine (WebKit) at the iPhone 17 Pro Max browser size, both ways up.
 const iPhone = (width, height) => ({
   ...devices["iPhone 15 Pro Max"],
@@ -17,8 +20,11 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: { baseURL: URL, trace: "retain-on-failure" },
   projects: [
-    { name: "iphone-portrait", use: iPhone(440, 956) },
-    { name: "iphone-landscape", use: iPhone(956, 440) },
+    { name: "iphone-portrait", testIgnore: CHROME, use: iPhone(440, 956) },
+    { name: "iphone-landscape", testIgnore: CHROME, use: iPhone(956, 440) },
+    { name: "chrome-laptop", testMatch: CHROME, use: { channel: "chrome", viewport: { width: 1440, height: 900 } } },
+    { name: "chrome-large", testMatch: CHROME, use: { channel: "chrome", viewport: { width: 2560, height: 1440 } } },
+    { name: "chrome-android", testMatch: CHROME, use: { ...devices["Pixel 7"], channel: "chrome" } },
   ],
   // Builds with drafts visible, into its own folder, so the case study and
   // post pages are tested before they are published.

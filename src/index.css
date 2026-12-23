@@ -497,14 +497,6 @@
   .hero-lite-body > .hero-zoom { flex: 1 1 0; min-width: 0; }
 }
 
-/* Cards sway on their own, so it is clear they move. A mouse pauses the sway. */
-.sway { animation: sway 7s ease-in-out infinite; }
-.live-card:hover .sway { animation-play-state: paused; }
-@keyframes sway {
-  0%, 100% { transform: perspective(1100px) rotateX(2.5deg) rotateY(-5deg); }
-  50% { transform: perspective(1100px) rotateX(-2.5deg) rotateY(5deg) translateY(-8px); }
-}
-
 /* Overview scenes */
 .pulse { stroke-dasharray: 12 100; stroke-dashoffset: 12; animation: pulse 2.6s linear infinite; }
 @keyframes pulse { to { stroke-dashoffset: -100; } }
@@ -524,7 +516,7 @@
 @keyframes token { 0%, 100% { stroke-dashoffset: 0; } 78% { stroke-dashoffset: 82; } 88% { stroke-dashoffset: 0; } }
 /* Motion off: every scene rests on a complete picture. */
 @media (prefers-reduced-motion: reduce) {
-  .sway, .pulse, .spin, .event, .ping, .row, .token { animation: none !important; }
+  .pulse, .spin, .event, .ping, .row, .token { animation: none !important; }
 }
 
 /* The highlighted AI card: a slow light moves across the brand purple. */
