@@ -42,7 +42,7 @@ npm run dev
 | `npm run lint` | Runs ESLint |
 | `npm test` | Tests the AI chat's server code with a fake AI |
 | `npm run check:budget` | Checks file sizes in `dist/` (build first) |
-| `npm run test:e2e` | Tests the iPhone layout in WebKit |
+| `npm run test:e2e` | Tests the site in Safari's engine (iPhone) and Chrome |
 | `npm run lighthouse` | Runs Lighthouse CI on `dist/` (build first, needs Chrome) |
 
 The first time, download the test browser with `npx playwright install webkit`.
