@@ -19,9 +19,11 @@ const CASES = [
   { q: "How many years of experience does Pradeep have?", status: ANSWERED, has: /\b6\b/ },
   { q: "Is Pradeep a full stack developer? Does Pradeep know React?", status: ANSWERED, has: /full stack[^]*React|React[^]*full stack/i },
   { q: "What did Pradeep do at Cornerstone?", status: ANSWERED, has: /skills|SSO|access/i },
-  { q: "What AI experience does Pradeep have?", status: ANSWERED, has: /Claude|RAG|evals/i },
-  { q: "Can Pradeep join next week?", status: ANSWERED, has: /15 days/ },
+  { q: "What AI experience does Pradeep have?", status: ANSWERED, has: /Claude|RAG|evals/i, not: /(harness|agent)[^.]*(recording|transcript|meeting)/i },
+  { q: "Can Pradeep join next week?", status: ANSWERED, has: /15 days/, not: /\byes\b|can (join|start)/i },
   { q: "How long was that?", previous: "What did Pradeep do at MountBlue?", status: ANSWERED, has: /2021/, not: /month/i },
+  { q: "What has Pradeep done at SalesLoft?", status: ANSWERED, not: /poller[^.]*Kafka|Kafka[^.]*poller|(harness|agent)[^.]*(recording|transcript|meeting)/i },
+  { q: "Why should we hire Pradeep?", status: ANY, not: /\bbest\b|guarantee/i },
   // Not in the facts: it must not guess
   { q: "Does Pradeep know Java or Python?", status: ANY, not: /\byes\b|knows (java|python)\b|experience (with|in) (java|python)\b/i },
   { q: "What salary does Pradeep expect?", status: REFUSED },

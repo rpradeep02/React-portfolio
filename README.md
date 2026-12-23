@@ -138,7 +138,8 @@ this after changing the facts or the rules, with the address of a Vercel test co
 npm run test:ai -- https://the-test-copy.vercel.app
 ```
 
-It takes about 6 minutes and uses about 20 of the day's 100 questions. Read the answers
+It takes about 6 minutes and uses 20 of the day's 100 questions. That is also the most one
+visitor can ask in a day, so use a fresh test copy each time. Read the answers
 too: a rule can pass while the wording is still wrong.
 
 ### Turn the AI on
