@@ -37,3 +37,26 @@ test("the AI skills lead the Skills section, with a link to the certificate", as
     /^https:\/\/www\.credly\.com\/badges\//,
   );
 });
+
+test("a shared link has a real address and picture", async ({ page }) => {
+  const site = "https://pradeep-3d-portfolio.vercel.app/";
+  const read = (selector) => page.locator(selector).getAttribute("content");
+  expect(await read('meta[property="og:url"]')).toBe(site);
+
+  const picture = await read('meta[property="og:image"]');
+  expect(await read('meta[name="twitter:image"]')).toBe(picture);
+  expect(picture.startsWith(site)).toBe(true);
+
+  // A missing file would come back as the home page, so load it as a picture.
+  const size = await page.evaluate(async (src) => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    return [image.naturalWidth, image.naturalHeight];
+  }, new URL(picture).pathname);
+  expect(size).toEqual([1200, 630]);
+
+  for (const file of ["/robots.txt", "/sitemap.xml"]) {
+    expect(await (await page.request.get(file)).text()).toContain(site);
+  }
+});

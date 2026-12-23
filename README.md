@@ -5,9 +5,7 @@ Elixir, React). It covers work experience, skills, certifications, earlier proje
 a contact form. It is a React app deployed on Vercel, with one small server
 function for the AI chat.
 
-<!-- TODO(Pradeep): add the live URL. -->
-
-**Live site:** _TODO_
+**Live site:** <https://pradeep-3d-portfolio.vercel.app/>
 
 <!-- TODO(Pradeep): save a screenshot as docs/screenshot.png, then replace the
      line below with: ![Home page](docs/screenshot.png) -->
