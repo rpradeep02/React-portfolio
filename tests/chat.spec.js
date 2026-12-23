@@ -12,7 +12,13 @@ const ask = async (chat, question) => {
 const fakeAnswer = (page, body, status = 200) =>
   page.route("**/api/ask", (route) => route.fulfill({ status, json: body }));
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page }, { project }) => {
+  // GitHub's machines have no graphics card, and draw the big 3D computer at a
+  // few frames a second. These tests are about the chat, so they do without it.
+  // clicks.chrome.spec.js checks "Ask my AI" with the 3D computer on.
+  if (project.name === "chrome-laptop") {
+    await page.addInitScript(() => window.localStorage.setItem("lite-mode", "on"));
+  }
   await page.goto("/");
 });
 
