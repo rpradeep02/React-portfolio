@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 
 import Navbar from "../components/Navbar";
+import AskProvider from "../components/ask/AskProvider";
 
 // The router gives every freshly opened page the same history key, "default".
 // Without this, opening the site again in the same tab would jump to the old
@@ -27,8 +28,10 @@ const Layout = () => {
     // reducedMotion="user": no movement animations for people who turn motion off.
     <MotionConfig reducedMotion='user'>
       <div className='relative z-0 bg-primary'>
-        <Navbar />
-        <Outlet />
+        <AskProvider>
+          <Navbar />
+          <Outlet />
+        </AskProvider>
         {/* Scrolls to #section links, to the top on a new page, and back to where
             you were when using the Back button. */}
         <ScrollRestoration getKey={scrollKey} />

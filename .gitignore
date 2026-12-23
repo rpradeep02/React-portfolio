@@ -31,3 +31,7 @@ playwright-report
 test-results
 .lighthouseci
 lighthouse-report
+
+# Keys
+.env
+.env.*

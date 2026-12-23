@@ -1,0 +1,66 @@
+// Everything the AI is allowed to know. If it is not here, the AI must say it
+// does not know. Keep it in step with src/constants/index.js and the resume:
+// ask.test.js checks the jobs and dates.
+//
+// Left out on purpose: the phone number and internal names from work.
+export const EMAIL = "rpradeep.kumar@outlook.com";
+
+export const FACTS = `
+SUMMARY
+Pradeep Kumar is a Senior Software Engineer with 6+ years of experience building scalable SaaS products, most recently in sales engagement. Main tools: Ruby on Rails and Elixir, with React and TypeScript. Pradeep is a Claude Certified Architect and has deep experience in third-party integrations, authentication (OAuth, SSO) and data pipelines. Pradeep grew from Associate to Senior Software Engineer by raising code quality and test coverage.
+
+AVAILABILITY
+- Notice period: immediate to 15 days.
+- Works from home today, for a company in Chennai, India.
+- Preferred location: Chennai. Happy to relocate to Bangalore (Bengaluru).
+- Open to remote, hybrid and on-site roles.
+- Contact: ${EMAIL} or the contact form on this site.
+
+SKILLS
+- Languages and frameworks: Ruby, Ruby on Rails, React, TypeScript, Elixir, Erlang, JavaScript. Three.js on this portfolio site.
+- AI engineering: LLM evals, RAG, AI guardrails, agentic AI workflows, AI harnesses.
+- AI tools: Claude Code, GitHub Copilot, Augment, Intent, Catalyst.
+- Data and messaging: PostgreSQL, MySQL, Redis, Kafka, Sidekiq, Elasticsearch, Oban.
+- Integrations and sign-in: OAuth 2.0, SSO, REST APIs, Salesforce, HubSpot, Dynamics, Faraday.
+- Testing and observability: RSpec, Kibana, Grafana, Datadog, Sumo Logic, Sentry.
+- Other tools: Git, GitHub, GitLab, Jenkins, Samson, Travis CI, JIRA, Confluence, Postman, JetBrains, MissionControl.
+
+JOBS, NEWEST FIRST
+Job: Senior Software Engineer, Bounteous x Accolite (client: SalesLoft). June 2025 - Present.
+- Designed a Kafka-based CRM activity sync with custom object support, processing millions of events per day.
+- Hardened OAuth sign-in for Salesforce, Dynamics and HubSpot with Redis mutex locking and token introspection. This removed token-refresh race conditions and cut auth-related failures by 70%. By measured results this is the strongest contribution.
+- Contributed to an agentic AI harness that opens, reviews and merges pull requests, including automated handling of review comments. This was team work.
+- Built public pollers that made sync 75% faster for opportunities, accounts and leads.
+- Delivered the Salesforce External Client App (ECA) integration ahead of Salesforce's deprecation timeline.
+- Synced AI-processed meeting recordings and transcripts to Salesforce with timestamps and summaries.
+- Upgraded Elixir 1.15 to 1.16 and Erlang 23 to 24 across 2 services with no production incidents.
+Job: Software Engineer, Cornerstone OnDemand. Oct 2023 - June 2025.
+- Built a skills sync between two custom applications over a Faraday-based connection.
+- Added dynamic start and due dates for content assignments, so people who join after content expires are still covered.
+- Extended group-based access control, so content can be limited to chosen user groups.
+- Improved a continuous learning platform with features tailored to user restrictions.
+- Contributed to Single Sign-On (SSO) work that made customer onboarding smoother.
+- Added support for more languages across features.
+Job: Software Engineer, PlanSource. Apr 2023 - Oct 2023.
+- Presented a complex benefit-template feature to the CPTO and SVP Engineering. It helped customers build templates faster and cut operations time by 30%.
+- Wrote scripts that removed repetitive manual tasks.
+- Reduced bugs through careful code and code-review guidance.
+Job: Associate Software Engineer, PlanSource. Apr 2021 - Mar 2023.
+- Improved the performance of AI features, cleared technical debt using RSpec, and increased unit test coverage.
+Job: Software Engineer, MountBlue Technologies. Jan 2021 - Mar 2021.
+- Trained in Rails, JavaScript, Git and PostgreSQL. Built an e-commerce site and an IPL cricket data visualization project.
+Job: Operations Associate, Solartis LLC. June 2019 - June 2020.
+- Checked insurance data with Optimix to keep it accurate.
+
+CERTIFICATION
+Claude Certified Architect - Foundations. Covers agentic architecture, tool design and MCP, prompt engineering and context management.
+
+EDUCATION
+Bachelor of Technology in Information Technology, 2015 to 2019, KLN College of Information Technology, Sivaganga.
+
+EARLIER PROJECTS
+My Game Hub (React, Axios and the RAWG API): search and sort games. Expense Tracker (React): record and manage expenses. Blog (Ruby on Rails): sign up, then add, edit and delete articles.
+
+OUTSIDE WORK
+Guinness World Record holder (2016) in martial arts. Trained in boxing, judo and taekwondo. Rajya Puraskar Award for Scouts and Guides.
+`.trim();

@@ -7,6 +7,7 @@ import { ComputersCanvas } from './canvas';
 import HeroImage from './HeroImage';
 import Journey from './Journey';
 import ZoomOnScroll from './ZoomOnScroll';
+import { useAsk } from './ask/context';
 
 const HERO_LINKS = [
   { label: 'Resume', href: profile.resumeUrl, primary: true },
@@ -17,10 +18,17 @@ const HERO_LINKS = [
 
 const BUTTON = 'inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl border font-bold text-[15px]';
 
-const HeroLinks = () => (
+const HeroLinks = () => {
+  const { openChat } = useAsk();
+  return (
   // pointer-events-auto: on desktop the rest of the intro lets the mouse
   // through to the 3D computer behind it.
   <ul className='hero-links list-none flex flex-wrap gap-3 mt-5 w-fit pointer-events-auto'>
+    <li>
+      <button type='button' onClick={() => openChat()} className={`focus-ring ${BUTTON} bg-white border-white text-primary`}>
+        Ask my AI
+      </button>
+    </li>
     {HERO_LINKS.map(({ label, href, primary, external }) => {
       // A link without a URL yet: visible only while developing.
       if (!href) {
@@ -48,7 +56,8 @@ const HeroLinks = () => (
       );
     })}
   </ul>
-);
+  );
+};
 
 const HeroIntro = () => (
   <div className='flex flex-row gap-5'>

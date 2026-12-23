@@ -2,8 +2,8 @@
 
 The personal site of Pradeep Kumar, Senior Software Engineer (Ruby on Rails,
 Elixir, React). It covers work experience, skills, certifications, earlier projects and
-a contact form. It is a static React app with no backend of its own, deployed on
-Vercel.
+a contact form. It is a React app deployed on Vercel, with one small server
+function for the AI chat.
 
 <!-- TODO(Pradeep): add the live URL. -->
 
@@ -40,6 +40,7 @@ npm run dev
 | `npm run build` | Builds the site into `dist/` |
 | `npm run preview` | Serves the built site |
 | `npm run lint` | Runs ESLint |
+| `npm test` | Tests the AI chat's server code with a fake AI |
 | `npm run check:budget` | Checks file sizes in `dist/` (build first) |
 | `npm run test:e2e` | Tests the iPhone layout in WebKit |
 | `npm run lighthouse` | Runs Lighthouse CI on `dist/` (build first, needs Chrome) |
@@ -106,6 +107,44 @@ instead. People who turn motion off get a still page with the same content.
 
 Job cards show `summary` first and `points` under "Show details"; both are in
 `src/constants/index.js`.
+
+## Ask about me (the AI chat)
+
+Visitors can pick a ready question or type their own.
+
+- **Ready questions** use Pradeep's own answers in `src/components/ask/questions.js`.
+  They never use the AI.
+- **Typed questions** go to `/api/ask` (`api/ask.js` and `server/ask.js`), which asks
+  Groq's `openai/gpt-oss-120b`. The AI only knows what is in `server/facts.js`.
+
+When the resume or a job changes, update `server/facts.js` too.
+
+What keeps it safe:
+
+- The key stays on the server. The browser never sees it.
+- The server drops any answer with a number, address or link that is not in the facts.
+- For unknown or off-topic questions, visitors see fixed text and not the AI's words.
+- Each visitor gets 5 questions a minute and 20 a day. Groq's free plan allows about
+  100 a day for everyone together.
+- Questions are never logged here. Groq may keep them for up to 30 days, unless Zero
+  Data Retention is on.
+
+### Turn the AI on
+
+Until this is done, typed questions say the AI isn't available.
+
+1. Create a key at https://console.groq.com/keys. Stay on the free plan.
+2. Turn on Zero Data Retention at https://console.groq.com/settings/data-controls.
+3. In Vercel, open the project's settings and add an environment variable named
+   `GROQ_API_KEY`, marked as secret or sensitive.
+4. Redeploy. A new key only works in new deployments.
+5. Recommended: add a rate limit rule in the Vercel firewall for the path `/api/ask`,
+   10 requests per 10 minutes for each IP address. The limits in the code are kept in
+   memory, so they are only a first line.
+
+To try it on your computer, put `GROQ_API_KEY=...` in a file named `.env.local` and run
+`npm run dev`. Git ignores that file. Never start the name with `VITE_`: that would put
+the key in the website.
 
 ## Lite mode
 

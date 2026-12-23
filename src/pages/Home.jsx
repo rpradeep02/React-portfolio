@@ -1,6 +1,7 @@
 import { About, Contact, Experience, Hero, Tech, Works } from "../components";
 import Backdrop from "../components/Backdrop";
 import Results from "../components/Results";
+import AskSection from "../components/ask/AskSection";
 import { useCompactLayout, useLiteMode, usePrefersReducedMotion } from "../hooks/useMediaQuery";
 
 const Home = () => {
@@ -17,6 +18,7 @@ const Home = () => {
       {/* Early on purpose: it is what recruiters look for first. */}
       <Tech />
       <About />
+      <AskSection />
       <Experience />
       <Works />
       <div className='relative z-0 pb-[env(safe-area-inset-bottom)]'>
