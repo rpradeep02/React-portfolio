@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# TODO(Pradeep): replace TODO-your-domain with the live address.
-Sitemap: https://TODO-your-domain/sitemap.xml
+Sitemap: https://pradeep-3d-portfolio.vercel.app/sitemap.xml
