@@ -129,6 +129,18 @@ What keeps it safe:
 - Questions are never logged here. Groq may keep them for up to 30 days, unless Zero
   Data Retention is on.
 
+### Check the real AI's answers
+
+`npm test` uses a fake AI. To ask the real one a set of recruiter and trick questions, run
+this after changing the facts or the rules, with the address of a Vercel test copy:
+
+```
+npm run test:ai -- https://the-test-copy.vercel.app
+```
+
+It takes about 6 minutes and uses about 20 of the day's 100 questions. Read the answers
+too: a rule can pass while the wording is still wrong.
+
 ### Turn the AI on
 
 Until this is done, typed questions say the AI isn't available.

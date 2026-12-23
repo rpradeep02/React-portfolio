@@ -9,6 +9,7 @@
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "test": "node --test \"server/*.test.js\"",
+    "test:ai": "node server/realAi.check.js",
     "test:e2e": "playwright test",
     "lighthouse": "lhci autorun",
     "check:budget": "node scripts/check-budget.js"
