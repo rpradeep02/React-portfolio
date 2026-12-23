@@ -7,7 +7,7 @@ export const EMAIL = "rpradeep.kumar@outlook.com";
 
 export const FACTS = `
 SUMMARY
-Pradeep Kumar is a Senior Software Engineer with 6+ years of experience building scalable SaaS products, most recently in sales engagement. Main tools: Ruby on Rails and Elixir, with React and TypeScript. Pradeep is a Claude Certified Architect and has deep experience in third-party integrations, authentication (OAuth, SSO) and data pipelines. Pradeep grew from Associate to Senior Software Engineer by raising code quality and test coverage.
+Pradeep Kumar is a Senior Software Engineer with 6+ years of experience building scalable SaaS products, most recently in sales engagement. Pradeep is a full stack engineer: Ruby on Rails and Elixir on the server, React and TypeScript in the browser. Pradeep is a Claude Certified Architect and has deep experience in third-party integrations, authentication (OAuth, SSO) and data pipelines. Pradeep grew from Associate to Senior Software Engineer by raising code quality and test coverage.
 
 AVAILABILITY
 - Notice period: immediate to 15 days.
