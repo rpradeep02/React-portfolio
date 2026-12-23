@@ -137,7 +137,7 @@ this after changing the facts or the rules, with the address of a Vercel test co
 npm run test:ai -- https://the-test-copy.vercel.app
 ```
 
-It takes about 8 minutes and uses 25 of the day's 100 questions. One visitor can ask 30 a
+It takes about 8 minutes and uses 28 of the day's 100 questions. One visitor can ask 30 a
 day, so use a fresh test copy each time. Read the answers
 too: a rule can pass while the wording is still wrong.
 
