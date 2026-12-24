@@ -113,7 +113,8 @@ Visitors can pick a ready question or type their own.
 - **Ready questions** use Pradeep's own answers in `src/components/ask/questions.js`.
   They never use the AI.
 - **Typed questions** go to `/api/ask` (`api/ask.js` and `server/ask.js`), which asks
-  Groq's `openai/gpt-oss-120b`. The AI only knows what is in `server/facts.js`.
+  Groq's `openai/gpt-oss-120b`, or the smaller `openai/gpt-oss-20b` when the first is
+  busy: each has its own free limit. The AI only knows what is in `server/facts.js`.
 
 When the resume or a job changes, update `server/facts.js` too.
 
@@ -124,7 +125,7 @@ What keeps it safe:
 - Greetings and polite refusals are the AI's own words, but short, and they pass the same
   check. If one fails, visitors see fixed text instead.
 - Each visitor gets 5 questions a minute and 30 a day. Groq's free plan allows about
-  100 a day for everyone together.
+  100 a day on each of the two models, for everyone together.
 - The free plan also has a limit per minute for everyone together. When it is reached, the
   server waits up to 18 seconds and tries again before it says the AI is busy.
 - Questions are never logged here. Groq may keep them for up to 30 days, unless Zero
@@ -138,9 +139,10 @@ this after changing the facts or the rules, with the address of a Vercel test co
 ```
 npm run test:ai -- https://the-test-copy.vercel.app
 npm run test:ai -- https://the-test-copy.vercel.app "kafka|salary"
+npm run test:ai -- https://the-test-copy.vercel.app "" spare
 ```
 
-The second one asks only the questions with those words. Prefer it for a small change: the
+The last one checks the smaller model. The second one asks only the questions with those words. Prefer it for a small change: the
 live site shares the same daily limit, so a full run can leave visitors without the AI.
 
 It takes about 8 minutes and uses 28 of the day's 100 questions. One visitor can ask 30 a
