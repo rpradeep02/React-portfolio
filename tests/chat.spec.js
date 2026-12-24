@@ -22,11 +22,12 @@ test.beforeEach(async ({ page }, { project }) => {
   await page.goto("/");
 });
 
-test("a ready question is answered without using the AI, and links to the page", async ({ page }) => {
+test("a ready question is answered without using the AI, and links to the page", async ({ page, isMobile }) => {
   let calls = 0;
   await page.route("**/api/ask", (route) => { calls += 1; return route.abort(); });
   const chat = await open(page);
-  await expect(chat.getByLabel("Your question")).toBeFocused();
+  // On a phone, focusing the text box would open the keyboard over the chat.
+  await expect(isMobile ? chat : chat.getByLabel("Your question")).toBeFocused();
 
   await chat.getByRole("button", { name: "Notice period?" }).click();
   await expect(chat.getByText("Immediate to 15 days.")).toBeVisible();
@@ -54,7 +55,7 @@ test("a question card on the page opens the chat with its answer", async ({ page
   await expect(page.getByRole("dialog").getByText("Chennai is the first choice.")).toBeVisible();
 });
 
-test("a typed question shows the AI's answer, and the next one carries the last question", async ({ page }) => {
+test("a typed question shows the AI's answer, and the next one carries the conversation", async ({ page }) => {
   const sent = [];
   await page.route("**/api/ask", (route) => {
     sent.push(route.request().postDataJSON());
@@ -69,8 +70,14 @@ test("a typed question shows the AI's answer, and the next one carries the last 
   await ask(chat, "Where?");
   await expect(chat.getByText("Answer 2 <b>plain</b>")).toBeVisible();
   expect(sent).toEqual([
-    { question: "Has Pradeep used Kafka?" },
-    { question: "Where?", previous: "Has Pradeep used Kafka?" },
+    { question: "Has Pradeep used Kafka?", history: [] },
+    {
+      question: "Where?",
+      history: [
+        { from: "visitor", text: "Has Pradeep used Kafka?" },
+        { from: "assistant", text: "Answer 1 <b>plain</b>" },
+      ],
+    },
   ]);
 });
 
@@ -113,4 +120,31 @@ test("without a key, the real server function says the AI is not available", asy
   expect((await request.get("/api/ask")).status()).toBe(405);
   const elsewhere = await request.post("/api/ask", { data: { question: "Hi" }, headers: { origin: "https://other.test" } });
   expect(elsewhere.status()).toBe(400);
+});
+
+test("on a phone the chat fills the width, and stays above the keyboard", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phones only");
+  const chat = await open(page);
+  const boxOf = async () => {
+    await page.waitForTimeout(700); // The opening animation.
+    return chat.boundingBox();
+  };
+  for (const width of [320, 393, 465, 600]) {
+    await page.setViewportSize({ width, height: 860 });
+    const box = await boxOf();
+    expect(Math.round(box.x), `left at ${width}`).toBe(0);
+    expect(Math.round(box.width), `width at ${width}`).toBe(width);
+    expect(Math.round(box.y + box.height), `bottom at ${width}`).toBe(860);
+  }
+
+  // A test browser has no on-screen keyboard, so pretend one takes 380 px.
+  await page.evaluate(() => {
+    const view = window.visualViewport;
+    Object.defineProperty(view, "height", { value: 480 });
+    view.dispatchEvent(new Event("resize"));
+  });
+  const box = await boxOf();
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(Math.round(box.y + box.height)).toBe(480);
+  await expect(chat.getByRole("button", { name: "Close chat" })).toBeInViewport();
 });

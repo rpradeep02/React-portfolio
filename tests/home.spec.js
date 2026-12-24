@@ -60,3 +60,45 @@ test("a shared link has a real address and picture", async ({ page }) => {
     expect(await (await page.request.get(file)).text()).toContain(site);
   }
 });
+
+test.describe("the Earth", () => {
+  const opacity = (locator) =>
+    locator.evaluate((el) => {
+      let value = 1;
+      for (let node = el; node; node = node.parentElement) value *= Number(getComputedStyle(node).opacity);
+      return value;
+    });
+  const goToEarth = async (page) => {
+    await page.locator("#contact").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+    return { picture: page.getByRole("img", { name: "Stylised planet" }), canvas: page.locator(".earth-box canvas") };
+  };
+
+  test("the 3D one takes over from the picture once it is drawn", async ({ page }) => {
+    const { picture, canvas } = await goToEarth(page);
+    await expect.poll(() => opacity(canvas), { timeout: 20_000 }).toBe(1);
+    expect(await opacity(picture)).toBe(0);
+  });
+
+  const broken = {
+    "3D is not available": () => {
+      const getContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+        return type.includes("webgl") ? null : getContext.call(this, type, ...rest);
+      };
+    },
+    "3D runs but draws nothing": () => {
+      WebGL2RenderingContext.prototype.drawElements = () => {};
+      WebGL2RenderingContext.prototype.drawArrays = () => {};
+    },
+  };
+  for (const [problem, breakIt] of Object.entries(broken)) {
+    test(`the picture stays when ${problem}`, async ({ page }) => {
+      await page.addInitScript(breakIt);
+      await page.reload();
+      const { picture } = await goToEarth(page);
+      await page.waitForTimeout(4000); // Longer than the 3D one needs.
+      expect(await opacity(picture)).toBe(1);
+      await expect(picture).toBeInViewport();
+    });
+  }
+});

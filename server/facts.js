@@ -27,30 +27,30 @@ SKILLS
 
 JOBS, NEWEST FIRST
 Job: Senior Software Engineer, Bounteous x Accolite (client: SalesLoft). June 2025 - Present.
-- Designed a Kafka-based CRM activity sync with custom object support, processing millions of events per day.
-- Hardened OAuth sign-in for Salesforce, Dynamics and HubSpot with Redis mutex locking and token introspection. This removed token-refresh race conditions and cut auth-related failures by 70%. By measured results this is the strongest contribution.
-- Contributed to an agentic AI harness that opens, reviews and merges pull requests, including automated handling of review comments. This was team work.
-- Built public pollers that made sync 75% faster for opportunities, accounts and leads.
-- Delivered the Salesforce External Client App (ECA) integration ahead of Salesforce's deprecation timeline.
-- Synced AI-processed meeting recordings and transcripts to Salesforce with timestamps and summaries.
-- Upgraded Elixir 1.15 to 1.16 and Erlang 23 to 24 across 2 services with no production incidents.
+- Pradeep designed a Kafka-based CRM activity sync with custom object support, processing millions of events per day.
+- Pradeep hardened OAuth sign-in for Salesforce, Dynamics and HubSpot with Redis mutex locking and token introspection. This removed token-refresh race conditions and cut auth-related failures by 70%. By measured results this is the strongest contribution.
+- Pradeep contributed to an agentic AI harness that opens, reviews and merges pull requests, including automated handling of review comments. This was team work.
+- Pradeep built public pollers that made sync 75% faster for opportunities, accounts and leads.
+- Pradeep delivered the Salesforce External Client App (ECA) integration ahead of Salesforce's deprecation timeline.
+- Pradeep synced AI-processed meeting recordings and transcripts to Salesforce with timestamps and summaries.
+- Pradeep upgraded Elixir 1.15 to 1.16 and Erlang 23 to 24 across 2 services with no production incidents.
 Job: Software Engineer, Cornerstone OnDemand. Oct 2023 - June 2025.
-- Built a skills sync between two custom applications over a Faraday-based connection.
-- Added dynamic start and due dates for content assignments, so people who join after content expires are still covered.
-- Extended group-based access control, so content can be limited to chosen user groups.
-- Improved a continuous learning platform with features tailored to user restrictions.
-- Contributed to Single Sign-On (SSO) work that made customer onboarding smoother.
-- Added support for more languages across features.
+- Pradeep built a skills sync between two custom applications over a Faraday-based connection.
+- Pradeep added dynamic start and due dates for content assignments, so people who join after content expires are still covered.
+- Pradeep extended group-based access control, so content can be limited to chosen user groups.
+- Pradeep improved a continuous learning platform with features tailored to user restrictions.
+- Pradeep contributed to Single Sign-On (SSO) work that made customer onboarding smoother.
+- Pradeep added support for more languages across features.
 Job: Software Engineer, PlanSource. Apr 2023 - Oct 2023.
-- Presented a complex benefit-template feature to the CPTO and SVP Engineering. It helped customers build templates faster and cut operations time by 30%.
-- Wrote scripts that removed repetitive manual tasks.
-- Reduced bugs through careful code and code-review guidance.
+- Pradeep presented a complex benefit-template feature to the CPTO and SVP Engineering. It helped customers build templates faster and cut operations time by 30%.
+- Pradeep wrote scripts that removed repetitive manual tasks.
+- Pradeep reduced bugs through careful code and code-review guidance.
 Job: Associate Software Engineer, PlanSource. Apr 2021 - Mar 2023.
-- Improved the performance of AI features, cleared technical debt using RSpec, and increased unit test coverage.
+- Pradeep improved the performance of AI features, cleared technical debt using RSpec, and increased unit test coverage.
 Job: Software Engineer, MountBlue Technologies. Jan 2021 - Mar 2021.
-- Trained in Rails, JavaScript, Git and PostgreSQL. Built an e-commerce site and an IPL cricket data visualization project.
+- Pradeep trained in Rails, JavaScript, Git and PostgreSQL. Pradeep built an e-commerce site and an IPL cricket data visualization project.
 Job: Operations Associate, Solartis LLC. June 2019 - June 2020.
-- Checked insurance data with Optimix to keep it accurate.
+- Pradeep checked insurance data with Optimix to keep it accurate.
 
 CERTIFICATION
 Claude Certified Architect - Foundations. Covers agentic architecture, tool design and MCP, prompt engineering and context management.
