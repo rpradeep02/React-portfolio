@@ -35,6 +35,16 @@ const useKeyboardSpace = (panel) => {
   }, [panel]);
 };
 
+// The server waits a few seconds and tries again when many people ask at once.
+const Thinking = () => {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 5000);
+    return () => clearTimeout(timer);
+  }, []);
+  return <p className='text-secondary'>{slow ? "Still thinking. It's a bit busy, so give me a few more seconds…" : "Thinking…"}</p>;
+};
+
 const ChatPanel = ({ first, onClose }) => {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState("");
@@ -139,7 +149,7 @@ const ChatPanel = ({ first, onClose }) => {
             </div>
           )
         )}
-        {busy && <p className='text-secondary'>Thinking…</p>}
+        {busy && <Thinking />}
       </div>
 
       <div className='border-t border-secondary/20 p-4 flex flex-col gap-3'>

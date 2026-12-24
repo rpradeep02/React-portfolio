@@ -125,6 +125,8 @@ What keeps it safe:
   check. If one fails, visitors see fixed text instead.
 - Each visitor gets 5 questions a minute and 30 a day. Groq's free plan allows about
   100 a day for everyone together.
+- The free plan also has a limit per minute for everyone together. When it is reached, the
+  server waits up to 18 seconds and tries again before it says the AI is busy.
 - Questions are never logged here. Groq may keep them for up to 30 days, unless Zero
   Data Retention is on.
 

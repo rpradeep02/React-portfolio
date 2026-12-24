@@ -21,7 +21,7 @@ const fakeAI = (content, init) =>
   mock.fn(async () => Response.json({ choices: [{ message: { content: typeof content === "string" ? content : JSON.stringify(content) } }] }, init));
 
 const askWith = async (call, body = { question: "What does Pradeep do?" }, options = {}) => {
-  const response = await createAsk({ key: () => KEY, call, allow: () => true, ...options })(post(body, options.headers));
+  const response = await createAsk({ key: () => KEY, call, allow: () => true, sleep: async () => {}, ...options })(post(body, options.headers));
   return { http: response.status, ...(await response.json()) };
 };
 
@@ -152,6 +152,28 @@ test("the AI's own limits are explained", async () => {
   const limited = (wait) => mock.fn(async () => new Response("", { status: 429, headers: { "retry-after": wait } }));
   assert.equal((await askWith(limited("7"))).status, "busy");
   assert.equal((await askWith(limited("5000"))).status, "used_up");
+});
+
+test("a short wait is waited out, and the visitor gets a normal answer", async () => {
+  const answer = "Hey, good to see you here!";
+  const good = fakeAI({ status: "chat", answer, link: "none" });
+  const busyFirst = (times, wait) =>
+    mock.fn(async (...args) =>
+      times-- > 0 ? new Response("", { status: 429, headers: wait ? { "retry-after": wait } : {} }) : good(...args),
+    );
+  const waits = [];
+  const sleep = async (ms) => waits.push(ms);
+
+  assert.equal((await askWith(busyFirst(2, "4"), undefined, { sleep })).answer, answer);
+  assert.deepEqual(waits, [4300, 4300]);
+  assert.equal((await askWith(busyFirst(1), undefined, { sleep })).answer, answer);
+
+  // Never for ever, and not at all when the wait is too long.
+  for (const [wait, calls] of [["1", 3], ["12", 2], ["60", 1], ["5000", 1]]) {
+    const call = busyFirst(Infinity, wait);
+    assert.match((await askWith(call, undefined, { sleep })).status, /busy|used_up/);
+    assert.equal(call.mock.callCount(), calls, `retry-after ${wait}`);
+  }
 });
 
 test("without a key the AI is never called", async () => {
