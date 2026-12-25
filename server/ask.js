@@ -1,6 +1,6 @@
 import { EMAIL, FACTS } from "./facts.js";
 import { lookUp, spellingIn, timeIn, visitorPlace } from "./lookup.js";
-import { onTopic } from "./onTopic.js";
+import { asTeamWork, onTopic } from "./onTopic.js";
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 // Each model has its own free limit. The smaller one steps in when the first is busy.
@@ -308,7 +308,7 @@ export const createAsk = ({ key, call = fetch, callLive = fetch, allow = createL
     return reply(status, 200, safe && text.length <= MAX_SMALL_TALK ? { answer: text } : {});
   }
   if (status === "answered" && !safe && Object.hasOwn(PROFILE, link)) return reply("answered", 200, { answer: PROFILE[link], link });
-  const facts = status === "answered" && safe ? onTopic(asked.question, text) : "";
+  const facts = status === "answered" && safe ? onTopic(asked.question, asTeamWork(text)) : "";
   if (!facts) {
     const kind = status === "unknown" && safe && text.length <= MAX_SMALL_TALK;
     return reply("unknown", 200, { link: "contact", ...(kind && { answer: text.includes(EMAIL) ? text : `${text} ${CONTACT}` }) });

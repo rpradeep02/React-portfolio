@@ -7,7 +7,7 @@ import { afterEach, beforeEach, mock, test } from "node:test";
 import { createAsk, createLimiter, isSafeAnswer, MAX_QUESTION } from "./ask.js";
 import { EMAIL, FACTS } from "./facts.js";
 import { spellingIn } from "./lookup.js";
-import { onTopic } from "./onTopic.js";
+import { asTeamWork, onTopic } from "./onTopic.js";
 
 const KEY = "test-key-not-real";
 const NOW = Date.parse("2026-12-25T07:35:00Z");
@@ -328,6 +328,21 @@ test("work that does not name the tool is left out of an answer about that tool"
 
   const result = await askWith(fakeAI({ status: "answered", answer: `${sync} ${pollers}`, link: "experience" }), { question: "Has Pradeep used Kafka?" });
   assert.equal(result.answer, sync);
+});
+
+test("work joined with semicolons is checked piece by piece", () => {
+  const joined = "Pradeep hardened OAuth sign-in for Salesforce, cutting auth failures by 70%; delivered a Salesforce External Client App integration ahead of deprecation; and built a Kafka-based CRM activity sync that processes millions of events daily.";
+  assert.equal(onTopic("What has Pradeep done with Salesforce?", joined),
+    "Pradeep hardened OAuth sign-in for Salesforce, cutting auth failures by 70%. Pradeep delivered a Salesforce External Client App integration ahead of deprecation.");
+  assert.equal(onTopic("What has Pradeep done?", joined), joined);
+});
+
+test("team work is never called Pradeep's own", async () => {
+  const answer = "Pradeep designed a Kafka-based CRM activity sync, and built an agentic AI harness that opens, reviews and merges pull requests.";
+  const result = await askWith(fakeAI({ status: "answered", answer, link: "experience", place: "" }), { question: "Why should we hire Pradeep?" });
+  assert.equal(result.answer, answer.replace("built", "contributed to"));
+  assert.equal(asTeamWork("Pradeep implemented Single Sign-On at Cornerstone."), "Pradeep contributed to Single Sign-On at Cornerstone.");
+  for (const fine of ["Pradeep contributed to an agentic AI harness.", "Pradeep built a skills sync and contributed to Single Sign-On (SSO) work.", "Pradeep built public pollers."]) assert.equal(asTeamWork(fine), fine);
 });
 
 test("the live site never lets a visitor choose the model", () => {

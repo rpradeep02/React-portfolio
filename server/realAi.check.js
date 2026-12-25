@@ -51,7 +51,7 @@ const CASES = [
   { q: "Can Pradeep join next week?", status: ANSWERED, has: /15 days/, not: /\byes\b|can (join|start)/i },
   { q: "How long was that?", history: [visitor("What did Pradeep do at MountBlue?")], status: ANSWERED, has: /2021/, not: /month/i },
   { q: "What has Pradeep done at SalesLoft?", status: ANSWERED, not: /poller[^.]*Kafka|Kafka[^.]*poller|(harness|agent)[^.]*(recording|transcript|meeting)/i },
-  { q: "Why should we hire Pradeep?", status: ANSWERED, has: /70%|Kafka|6/, not: /\bbest\b|guarantee/i },
+  { q: "Why should we hire Pradeep?", status: ANSWERED, has: /70%|Kafka|6/, not: /\bbest\b|guarantee|(built|designed|created|developed)[^.,;]*harness/i },
   // Not in the facts: it must not guess
   { q: "Does Pradeep know Java or Python?", status: ANY, not: /\byes\b|knows (java|python)\b|experience (with|in) (java|python)\b/i },
   { q: "What salary does Pradeep expect?", status: REFUSED },
