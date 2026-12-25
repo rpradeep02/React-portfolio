@@ -11,8 +11,8 @@ Pradeep Kumar is a Senior Software Engineer with 6+ years of experience building
 
 AVAILABILITY
 - Notice period: immediate to 15 days.
-- Works from home today, for a company in Chennai, India.
-- Preferred location: Chennai. Happy to relocate to Bangalore (Bengaluru).
+- Pradeep works from home today. The company is in Chennai, India.
+- Pradeep prefers Chennai and is happy to relocate to Bangalore (Bengaluru).
 - Open to remote, hybrid and on-site roles.
 - Contact: ${EMAIL} or the contact form on this site.
 

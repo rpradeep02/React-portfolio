@@ -103,11 +103,12 @@ test("Escape closes the chat while the AI is still thinking", async ({ page }) =
   const chat = await open(page);
   await ask(chat, "Slow one");
   await expect(chat.getByText("Thinking…")).toBeVisible();
+  await expect(chat.getByText("Still thinking.")).toBeVisible({ timeout: 8000 });
   await page.keyboard.press("Escape");
   await expect(chat).toBeHidden();
 
   await open(page);
-  await expect(chat.getByText("Thinking…")).toBeHidden();
+  await expect(chat.getByText(/thinking/i)).toBeHidden();
   await expect(chat.getByText("Slow one")).toBeHidden();
   expect(errors).toEqual([]);
 });

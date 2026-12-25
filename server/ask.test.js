@@ -21,7 +21,7 @@ const fakeAI = (content, init) =>
   mock.fn(async () => Response.json({ choices: [{ message: { content: typeof content === "string" ? content : JSON.stringify(content) } }] }, init));
 
 const askWith = async (call, body = { question: "What does Pradeep do?" }, options = {}) => {
-  const response = await createAsk({ key: () => KEY, call, allow: () => true, ...options })(post(body, options.headers));
+  const response = await createAsk({ key: () => KEY, call, allow: () => true, sleep: async () => {}, ...options })(post(body, options.headers));
   return { http: response.status, ...(await response.json()) };
 };
 
@@ -42,6 +42,12 @@ test("answers say Pradeep, with plain hyphens", async () => {
   const answer = "He built a Kafka\u2011based sync. The team liked his work, and she thanked him there.";
   const result = await askWith(fakeAI({ status: "answered", answer, link: "none" }));
   assert.equal(result.answer, "Pradeep built a Kafka-based sync. The team liked Pradeep's work, and Pradeep thanked Pradeep there.");
+});
+
+test("the visitor is never called Pradeep", async () => {
+  const say = async (answer) => (await askWith(fakeAI({ status: "chat", answer, link: "none" }))).answer;
+  assert.equal(await say("I don\u2019t know that, Pradeep. Anything else?"), "I don\u2019t know that. Anything else?");
+  assert.equal(await say("I'm the assistant, not Pradeep. Salary is one I'd leave to Pradeep."), "I'm the assistant, not Pradeep. Salary is one I'd leave to Pradeep.");
 });
 
 test("the visitor's words are sent as a question only, never as rules", async () => {
@@ -152,6 +158,50 @@ test("the AI's own limits are explained", async () => {
   const limited = (wait) => mock.fn(async () => new Response("", { status: 429, headers: { "retry-after": wait } }));
   assert.equal((await askWith(limited("7"))).status, "busy");
   assert.equal((await askWith(limited("5000"))).status, "used_up");
+});
+
+test("when the first model is busy, the smaller one answers at once", async () => {
+  const asked = [];
+  const good = fakeAI({ status: "chat", answer: "Hello there!", link: "none" });
+  const call = async (url, options) => {
+    const { model } = JSON.parse(options.body);
+    asked.push(model);
+    return model.endsWith("120b") ? new Response("", { status: 429, headers: { "retry-after": "5000" } }) : good();
+  };
+  const sleep = mock.fn();
+  assert.equal((await askWith(call, undefined, { sleep })).answer, "Hello there!");
+  assert.deepEqual(asked, ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]);
+  assert.equal(sleep.mock.callCount(), 0);
+
+  asked.length = 0;
+  await askWith(call, undefined, { spareOnly: () => true });
+  assert.deepEqual(asked, ["openai/gpt-oss-20b"]);
+});
+
+test("the live site never lets a visitor choose the model", () => {
+  assert.match(read("../api/ask.js"), /isTestCopy = process\.env\.VERCEL_ENV === "preview";\nconst spareOnly = \(request\) => isTestCopy && /);
+});
+
+test("a short wait is waited out, and the visitor gets a normal answer", async () => {
+  const answer = "Hey, good to see you here!";
+  const good = fakeAI({ status: "chat", answer, link: "none" });
+  const busyFirst = (times, wait) =>
+    mock.fn(async (...args) =>
+      times-- > 0 ? new Response("", { status: 429, headers: wait ? { "retry-after": wait } : {} }) : good(...args),
+    );
+  const waits = [];
+  const sleep = async (ms) => waits.push(ms);
+
+  assert.equal((await askWith(busyFirst(2, "4"), undefined, { sleep })).answer, answer);
+  assert.deepEqual(waits, [4300]);
+  assert.equal((await askWith(busyFirst(1), undefined, { sleep })).answer, answer);
+
+  // Never for ever, and not at all when the wait is too long.
+  for (const [wait, calls] of [["1", 6], ["12", 4], ["60", 2], ["5000", 2]]) {
+    const call = busyFirst(Infinity, wait);
+    assert.match((await askWith(call, undefined, { sleep })).status, /busy|used_up/);
+    assert.equal(call.mock.callCount(), calls, `retry-after ${wait}`);
+  }
 });
 
 test("without a key the AI is never called", async () => {
