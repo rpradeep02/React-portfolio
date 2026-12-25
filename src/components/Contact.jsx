@@ -43,6 +43,11 @@ const findErrors = ({ name, email, message }) => {
   return errors;
 };
 
+// Opens the visitor's email app with the message already in it, so nothing they
+// typed is lost when sending fails.
+const mailWith = ({ name, message }) =>
+  `mailto:${profile.email}?subject=${encodeURIComponent(`Message from ${name.trim()}`)}&body=${encodeURIComponent(message.trim())}`;
+
 const Contact = () => {
   const containerRef = useRef(null);
   // The Earth (WebGL context + model download) waits until this is nearly on screen.
@@ -96,7 +101,8 @@ const Contact = () => {
     setLoading(true);
     setStatus(null);
 
-    // No recipient here: the "To" address is fixed in the EmailJS template.
+    // to_email: the EmailJS template may take the recipient from here. Without it,
+    // messages went nowhere. A "To" address fixed in the template wins over this.
     emailjs
       .send(
         EMAILJS_SERVICE_ID,
@@ -104,7 +110,9 @@ const Contact = () => {
         {
           from_name: name,
           to_name: "Pradeep",
+          to_email: profile.email,
           from_email: email,
+          reply_to: email,
           message,
         },
         EMAILJS_PUBLIC_KEY
@@ -115,7 +123,9 @@ const Contact = () => {
           setForm(EMPTY_FORM);
           setStatus("success");
         },
-        () => {
+        (error) => {
+          // EmailJS says what is wrong, such as a disconnected mailbox.
+          console.error("contact form:", error?.status, error?.text);
           setLoading(false);
           setStatus("error");
         }
@@ -207,11 +217,11 @@ const Contact = () => {
                 )}
                 {status === "error" && (
                   <p className='text-red-400 break-words'>
-                    Your message was not sent. Please email me at{" "}
-                    <a href={`mailto:${profile.email}`} className='underline'>
-                      {profile.email}
+                    Your message was not sent.{" "}
+                    <a href={mailWith(form)} className='underline font-bold'>
+                      Send it from your own email app
                     </a>
-                    .
+                    , or write to {profile.email}.
                   </p>
                 )}
               </div>

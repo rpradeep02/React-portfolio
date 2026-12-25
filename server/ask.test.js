@@ -148,6 +148,7 @@ test("when the AI fails, the visitor gets a kind message and no details leak", a
     const result = await askWith(call, { question });
     assert.equal(result.http, 503);
     assert.equal(result.status, "unavailable");
+    assert.equal(result.link, "contact");
     assert.ok(!JSON.stringify(result).includes("secret detail"));
   }
   assert.equal(logged.length, 5);
@@ -240,21 +241,28 @@ test("a visitor who has asked too much is stopped before the AI is called", asyn
   const call = fakeAI({ status: "unknown", answer: "", link: "none" });
   const ask = createAsk({ key: () => KEY, call });
   const from = (ip) => ask(post({ question: "Hi" }, { "x-forwarded-for": ip }));
-  for (let i = 0; i < 5; i++) assert.equal((await from("1.1.1.1")).status, 200);
-  assert.equal((await from("1.1.1.1")).status, 429);
+  for (let i = 0; i < 20; i++) assert.equal((await from("1.1.1.1")).status, 200);
+  const stopped = await from("1.1.1.1");
+  assert.equal(stopped.status, 429);
+  assert.equal((await stopped.json()).link, "contact");
   assert.equal((await from("2.2.2.2")).status, 200);
-  assert.equal(call.mock.callCount(), 6);
+  assert.equal(call.mock.callCount(), 21);
 });
 
-test("the limits reset after a minute and after a day", () => {
+test("the limits reset after ten minutes and after a day", () => {
   let time = 0;
   const allow = createLimiter(() => time);
+  for (let i = 0; i < 20; i++) assert.equal(allow("fast"), true);
+  assert.equal(allow("fast"), false);
+  time += 10 * 60_000;
+  assert.equal(allow("fast"), true);
+
   let allowed = 0;
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 60; i++) {
     if (allow("a")) allowed++;
     time += 60_000;
   }
-  assert.equal(allowed, 30);
+  assert.equal(allowed, 40);
   time += 24 * 60 * 60_000;
   assert.equal(allow("a"), true);
 });

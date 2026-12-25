@@ -102,3 +102,45 @@ test.describe("the Earth", () => {
     });
   }
 });
+
+test.describe("the contact form", () => {
+  const send = async (page) => {
+    await page.locator("#contact").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+    await page.getByLabel("Your Name").fill("Asha Test");
+    await page.getByLabel("Your email").fill("asha@example.com");
+    await page.getByLabel("Your Message").fill("Hello & welcome?\nLine two");
+    await page.getByRole("button", { name: "Send", exact: true }).click();
+  };
+  // EmailJS is faked: a test must never send a real email.
+  const fakeEmailJS = (page, sent, status) =>
+    page.route("**/api.emailjs.com/**", (route) => {
+      sent.push(route.request().postDataJSON());
+      return route.fulfill({ status, body: status === 200 ? "OK" : "The recipients address is empty" });
+    });
+
+  test("sends the message to Pradeep, with the visitor's address to reply to", async ({ page }) => {
+    const sent = [];
+    await fakeEmailJS(page, sent, 200);
+    await send(page);
+    await expect(page.getByText("Thank you. I will get back to you")).toBeVisible();
+    expect(sent).toHaveLength(1);
+    expect(sent[0].template_params).toMatchObject({
+      to_email: "rpradeep.kumar@outlook.com",
+      reply_to: "asha@example.com",
+      from_name: "Asha Test",
+      message: "Hello & welcome?\nLine two",
+    });
+  });
+
+  test("keeps the message when sending fails, ready for the visitor's own email app", async ({ page }) => {
+    await fakeEmailJS(page, [], 422);
+    await send(page);
+    const link = page.getByRole("link", { name: "Send it from your own email app" });
+    await expect(link).toBeVisible();
+    const mail = new URL(await link.getAttribute("href"));
+    expect(mail.pathname).toBe("rpradeep.kumar@outlook.com");
+    expect(mail.searchParams.get("subject")).toBe("Message from Asha Test");
+    expect(mail.searchParams.get("body")).toBe("Hello & welcome?\nLine two");
+    await expect(page.getByLabel("Your Message")).toHaveValue("Hello & welcome?\nLine two");
+  });
+});

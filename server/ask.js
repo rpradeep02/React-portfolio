@@ -18,10 +18,10 @@ const MAX_HISTORY = 4;
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
-// Per visitor. Groq's free plan allows about 100 questions a day for everyone.
+// Per visitor. Groq's free plan allows about 200 questions a day for everyone.
 const LIMITS = [
-  { ms: MINUTE, max: 5 },
-  { ms: DAY, max: 30 },
+  { ms: 10 * MINUTE, max: 20 },
+  { ms: DAY, max: 40 },
 ];
 
 const LINKS = ["skills", "experience", "work", "contact", "resume", "none"];
@@ -32,10 +32,10 @@ const REPLIES = {
   chat: "Hi! I'm the AI assistant on this site. I can tell you about Pradeep's jobs, skills and projects. What would you like to know?",
   unknown: `I don't have that information. ${CONTACT}`,
   off_topic: "That's outside what I can help with here, but I'm happy to talk about Pradeep's work, skills and experience.",
-  too_many: "You've asked a lot of questions, so I need a short break. The ready questions still work, or you can email Pradeep.",
-  busy: "The AI is busy right now. Please try again in a minute, or pick a ready question.",
-  used_up: "The AI has answered all the questions it can for today. The ready questions still work, or you can email Pradeep.",
-  unavailable: "The AI isn't available right now. The ready questions still work, or you can email Pradeep.",
+  too_many: "You've asked a lot of questions, so I need a break for a few minutes. The ready questions still work, or you can send Pradeep a message.",
+  busy: "The AI is busy right now. Please try again in a minute, pick a ready question, or send Pradeep a message.",
+  used_up: "The AI has answered all the questions it can for today. The ready questions still work, or you can send Pradeep a message.",
+  unavailable: "The AI isn't available right now. The ready questions still work, or you can send Pradeep a message.",
 };
 
 const RULES = `You are the AI assistant on Pradeep Kumar's portfolio site: warm, natural and brief, like a helpful colleague of Pradeep's. Most visitors are recruiters.
@@ -114,9 +114,11 @@ const tidy = (answer) =>
     .replace(/\b(?:he|she|him|his|her)\b/gi, (word) => PRONOUNS[word.toLowerCase()])
     .trim();
 
+// When the AI cannot help, the visitor still gets a way to reach Pradeep.
+const NO_AI = ["too_many", "busy", "used_up", "unavailable"];
 const reply = (status, httpStatus = 200, extra = {}) =>
   Response.json(
-    { status, answer: REPLIES[status], link: "none", ...extra },
+    { status, answer: REPLIES[status], link: NO_AI.includes(status) ? "contact" : "none", ...extra },
     { status: httpStatus, headers: { "Cache-Control": "no-store" } },
   );
 

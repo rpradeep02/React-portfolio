@@ -124,7 +124,7 @@ What keeps it safe:
 - The server drops any answer with a number, address or link that is not in the facts.
 - Greetings and polite refusals are the AI's own words, but short, and they pass the same
   check. If one fails, visitors see fixed text instead.
-- Each visitor gets 5 questions a minute and 30 a day. Groq's free plan allows about
+- Each visitor gets 20 questions in 10 minutes and 40 a day. Groq's free plan allows about
   100 a day on each of the two models, for everyone together.
 - The free plan also has a limit per minute for everyone together. When it is reached, the
   server waits up to 18 seconds and tries again before it says the AI is busy.
@@ -145,7 +145,7 @@ npm run test:ai -- https://the-test-copy.vercel.app "" spare
 The last one checks the smaller model. The second one asks only the questions with those words. Prefer it for a small change: the
 live site shares the same daily limit, so a full run can leave visitors without the AI.
 
-It takes about 8 minutes and uses 28 of the day's 100 questions. One visitor can ask 30 a
+It takes about 8 minutes and uses 28 of the day's 100 questions. One visitor can ask 40 a
 day, so use a fresh test copy each time. Read the answers
 too: a rule can pass while the wording is still wrong.
 
@@ -159,7 +159,7 @@ Until this is done, typed questions say the AI isn't available.
    `GROQ_API_KEY`, marked as secret or sensitive.
 4. Redeploy. A new key only works in new deployments.
 5. Recommended: add a rate limit rule in the Vercel firewall for the path `/api/ask`,
-   20 requests per 10 minutes for each IP address. The limits in the code are kept in
+   30 requests per 10 minutes for each IP address. The limits in the code are kept in
    memory, so they are only a first line.
 
 To try it on your computer, put `GROQ_API_KEY=...` in a file named `.env.local` and run
@@ -176,8 +176,12 @@ and screens narrower than 768 px, and the visitor's choice is remembered.
 ## Contact form
 
 Messages are sent from the browser through EmailJS. The identifiers in
-`src/components/Contact.jsx` are visible to anyone, so the recipient address
-belongs in the EmailJS template, not in the code.
+`src/components/Contact.jsx` are visible to anyone. In the EmailJS template, set
+"To Email" to a fixed address and "Reply To" to `{{reply_to}}`. A fixed address stops
+strangers from using the form's identifiers to send email to other people.
+
+If messages stop arriving, look at the email history in the EmailJS dashboard, and at
+the browser console: the form logs the reason EmailJS gives.
 
 ## Deployment
 
