@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import PropTypes from "prop-types";
 
-import { askAI } from "./askAI";
+import { askAI, countSmallTalk } from "./askAI";
 import { questions } from "./questions";
 import { useIsTouch } from "../../hooks/useMediaQuery";
 
@@ -69,7 +69,7 @@ const ChatPanel = ({ first, onClose }) => {
     setDraft("");
     setMessages((old) => [...old, { mine: true, text }]);
     try {
-      const answer = await askAI(text, history, request.current.signal);
+      const answer = await askAI(text, history, countSmallTalk(messages), request.current.signal);
       setMessages((old) => [...old, answer]);
       setBusy(false);
     } catch {
@@ -139,7 +139,7 @@ const ChatPanel = ({ first, onClose }) => {
             <p key={i} className='self-end max-w-[85%] bg-accent-dark rounded-2xl rounded-br px-4 py-2.5'>{m.text}</p>
           ) : (
             <div key={i}>
-              <p>{m.text}</p>
+              <p className='whitespace-pre-line'>{m.text}</p>
               {m.href &&
                 (m.file || m.outside ? (
                   <a href={m.href} {...(m.outside && { target: "_blank", rel: "noreferrer" })} className={`focus-ring ${LINK}`}>{m.link}</a>

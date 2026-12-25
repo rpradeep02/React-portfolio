@@ -6,8 +6,9 @@ import { afterEach, beforeEach, mock, test } from "node:test";
 
 import { createAsk, createLimiter, isSafeAnswer, MAX_QUESTION } from "./ask.js";
 import { EMAIL, FACTS } from "./facts.js";
-import { spellingIn } from "./lookup.js";
+import { countLetter, spellingIn } from "./lookup.js";
 import { asTeamWork, onTopic } from "./onTopic.js";
+import { checkPitch, readyPitch } from "./pitch.js";
 
 const KEY = "test-key-not-real";
 const NOW = Date.parse("2026-12-25T07:35:00Z");
@@ -149,7 +150,7 @@ test("the weather is looked up where the visitor is, roughly, and credited", asy
   const url = new URL(callLive.mock.calls[0].arguments[0]);
   assert.equal(url.host, "api.open-meteo.com");
   assert.deepEqual([url.searchParams.get("latitude"), url.searchParams.get("longitude")], ["13.1", "80.3"]);
-  assert.deepEqual(sentTo(call, 0).site_info, { time_where_the_visitor_is: "Friday 25 December 2026 at 1:05 pm" });
+  assert.deepEqual(sentTo(call, 0).site_info, { pitch: "yes", time_where_the_visitor_is: "Friday 25 December 2026 at 1:05 pm" });
   assert.deepEqual(sentTo(call, 1).looked_up, {
     place: "Chennai",
     now: { sky: "mainly clear", temperature: "29°C (84°F)" },
@@ -169,9 +170,9 @@ test("the time in another city uses that city's clock", async () => {
 });
 
 test("wrong numbers or a failing AI fall back to what the site looked up", async () => {
-  const plain = "It's 29°C (84°F) in Tokyo, Japan right now, mainly clear. Today goes from 25°C (77°F) to 29°C (84°F), with a 40% chance of rain.";
+  const plain = "It's 29°C (84°F) in Tokyo, Japan right now, mainly clear. Today goes from 25°C (77°F) to 29°C (84°F), with a 40% chance of rain. Good weather for a video call with Pradeep, if you ask me.";
   for (const second of [{ status: "general", answer: "It's 12°C in Tokyo.", link: "none", place: "" }, { status: "weather", answer: "", link: "none", place: "Tokyo" }, "not json"]) {
-    const result = await askWith(lookingUp("weather", "Tokyo", second), { question: "Weather in Tokyo?" }, { callLive: fakeLive() });
+    const result = await askWith(lookingUp("weather", "Tokyo", second), { question: "Weather in Tokyo?" }, { callLive: fakeLive(), now: () => NOW + 1000 });
     assert.equal(result.answer, plain);
     assert.equal(result.link, "weather");
   }
@@ -198,9 +199,30 @@ test("the server counts the letters, because AI models often get it wrong", asyn
   for (const question of ["How many people live in India?", "What is Kafka?", "How many years of experience does Pradeep have?", "hi"]) {
     assert.equal(spellingIn(question), null, question);
   }
-  const call = fakeAI({ status: "general", answer: "There are 3 R's in strawberry.", link: "none", place: "" });
-  await askWith(call, { question: "How many R's are in strawberry?" });
+  const call = fakeAI({ status: "general", answer: "Strawberry has more R's than raspberry has.", link: "none", place: "" });
+  await askWith(call, { question: "How many R's are in strawberry compared to raspberry?" });
   assert.equal(sentTo(call, 0).site_info.spelling.strawberry.count_of_each.r, 3);
+});
+
+test("a plain letter question never depends on the AI", async () => {
+  const wrong = fakeAI({ status: "off_topic", answer: "There are two R's in strawberry.", link: "none", place: "" });
+  const history = [{ from: "assistant", text: "Ask Pradeep directly." }];
+  assert.deepEqual(await askWith(wrong, { question: "How many R's are in strawberry?", history }), {
+    http: 200, status: "general", answer: "There are 3 R's in \"strawberry\": s-t-R-a-w-b-e-R-R-y.", link: "none",
+  });
+  assert.equal(wrong.mock.callCount(), 0);
+
+  for (const question of ["how many r in strawberry", "how many rs are there in strawberry?", "how many R’s are in the word “strawberry”?", "hey, how many r's does strawberry have", "how many times does the letter r appear in strawberry", "how many letter r in strawberry", "count the r's in strawberry", "number of r in strawberry", "how many 'r' in 'strawberry'?", "how many r are in strawberry"]) {
+    assert.match(countLetter(question) ?? "nothing", /^There are 3 R's/, question);
+  }
+  assert.match(countLetter("how many s in mississippi"), /^There are 4 S's/);
+  assert.match(countLetter("How many p's are in Pradeep?"), /^There are 2 P's/);
+  assert.match(countLetter("how many k in banana"), /^There is no K/);
+  assert.match(countLetter("how many b in banana"), /^There is 1 B in/);
+  // Everything else still goes to the AI.
+  for (const question of ["How many people live in India?", "How many years of experience does Pradeep have?", "how many jobs has Pradeep had", "How many letters are in strawberry?", "how many C developers are in Chennai", "How many planets are there?", "How many engineers does Pradeep manage at SalesLoft?"]) {
+    assert.equal(countLetter(question), null, question);
+  }
 });
 
 test("strange location details never break an answer", async () => {
@@ -227,6 +249,81 @@ test("a profile address written out by the AI becomes a button", async () => {
   assert.deepEqual(await say("linkedin"), { http: 200, status: "answered", answer: "Here is Pradeep's LinkedIn.", link: "linkedin" });
   assert.equal((await say("toString")).status, "unknown");
   assert.equal((await say("skills")).status, "unknown");
+});
+
+test("of five everyday questions, three get a playful interview line, never two in a row", async () => {
+  const pitch = "Paris is lovely, but interviewing Pradeep needs no plane ticket.";
+  const history = [];
+  const pitched = [];
+  for (let i = 0; i < 5; i++) {
+    const call = fakeAI({ status: "general", answer: "It's Paris.", link: "none", place: "", pitch });
+    const result = await askWith(call, { question: "Capital of France?", history: history.slice(-4) });
+    // The AI only hears about it when it is time, and cannot add one by itself.
+    assert.equal(sentTo(call, 0).site_info.pitch === "yes", result.answer.includes(pitch));
+    assert.equal(result.link, result.answer.includes(pitch) ? "contact" : "none");
+    pitched.push(result.answer.includes(pitch));
+    history.push({ from: "visitor", text: "Capital of France?" }, { from: "assistant", text: result.answer });
+  }
+  assert.deepEqual(pitched, [true, false, true, false, true]);
+
+  // Right after an answer about Pradeep, or one that was cut, it stays quiet.
+  for (const text of ["Pradeep prefers Chennai.", "Long answer. ".repeat(40)]) {
+    const result = await askWith(fakeAI({ status: "general", answer: "It's Paris.", link: "none", place: "", pitch }), { question: "France?", history: [{ from: "assistant", text }] });
+    assert.equal(result.answer, "It's Paris.");
+  }
+});
+
+test("after four off-topic questions in a row, the visitor hears about the free limit", async () => {
+  const pitch = "Paris is lovely, but interviewing Pradeep needs no plane ticket.";
+  const say = async (smallTalk, ai = { status: "general", answer: "It's Paris.", link: "none", place: "", pitch }, question = "Capital of France?") =>
+    askWith(fakeAI(ai), { question, smallTalk });
+  for (const count of [undefined, 0, 1, 3, 5, 7, -4, 4.5, "4", null]) assert.doesNotMatch((await say(count)).answer, /free AI plan/, String(count));
+  for (const count of [4, 8, 12]) {
+    const { answer, link } = await say(count);
+    // The question is still answered, with the real limits and no joke on top.
+    assert.match(answer, /^It's Paris\.\n\nBy the way, .*free AI plan.* 20 questions in 10 minutes and 40 a day.*resume/);
+    assert.ok(!answer.includes(pitch));
+    assert.equal(link, "experience");
+  }
+  assert.match((await say(4, undefined, "how many r in strawberry")).answer, /^There are 3 R's.*\n\n.*free AI plan/);
+  assert.match((await say(4, { status: "off_topic", answer: "Essays are your homework!", link: "none" })).answer, /^Essays.*\n\n.*free AI plan/);
+  // Never on a goodbye, or on a question about Pradeep.
+  assert.equal((await say(4, { status: "chat", answer: "You're welcome!", link: "none" })).answer, "You're welcome!");
+  assert.equal((await say(4, { status: "answered", answer: "Pradeep prefers Chennai.", link: "none" })).answer, "Pradeep prefers Chennai.");
+
+  const weather = await askWith(lookingUp("weather", "Tokyo", "not json"), { question: "Weather in Tokyo?", smallTalk: 4 }, { callLive: fakeLive() });
+  assert.match(weather.answer, /free AI plan/);
+  assert.equal(weather.link, "weather");
+});
+
+test("somebody with sad news gets no joke and no word about limits", async () => {
+  const ai = { status: "general", answer: "I'm so sorry for your loss.", link: "none", place: "", pitch: "Interview Pradeep, it will cheer you up!" };
+  for (const question of ["my grandfather died yesterday", "I lost my job", "I feel depressed", "my mom is in hospital"]) {
+    for (const smallTalk of [0, 4]) {
+      const call = fakeAI(ai);
+      const result = await askWith(call, { question, smallTalk });
+      assert.deepEqual([result.answer, result.link], [ai.answer, "none"], question);
+      assert.equal(sentTo(call, 0).site_info.pitch, undefined);
+    }
+  }
+});
+
+test("the visitor's own time needs only one question to the AI", async () => {
+  const call = lookingUp("time", "", "never asked");
+  const history = [{ from: "assistant", text: "Pradeep prefers Chennai." }];
+  const result = await askWith(call, { question: "what time is it", history }, { headers: IN_CHENNAI, now: () => NOW });
+  assert.equal(result.answer, "In Chennai it's Friday 25 December 2026 at 1:05 pm.");
+  assert.equal(call.mock.callCount(), 1);
+});
+
+test("a playful line never carries a claim, a promise or a plea", async () => {
+  for (const pitch of ["Pradeep has ten years at Google, so set up an interview!", "Interview Pradeep, the best engineer around.", "Please, please interview Pradeep.", "Interview Pradeep for 45 lakhs.", "Interview Pradeep at https://example.com", "Nice weather!", `Interview Pradeep ${"soon ".repeat(40)}`, "", undefined]) {
+    const result = await askWith(fakeAI({ status: "general", answer: "It's Paris.", link: "none", place: "", pitch }), { question: "Capital of France?" });
+    assert.deepEqual([result.answer, result.link], ["It's Paris.", "none"], pitch);
+  }
+  for (const kind of ["weather", "time", "letters"]) {
+    for (let i = 0; i < 3; i++) assert.ok(checkPitch(readyPitch(kind, i * 1000)), `${kind} ${i}`);
+  }
 });
 
 test("an answer with anything invented is dropped", async () => {

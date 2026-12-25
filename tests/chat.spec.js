@@ -97,6 +97,38 @@ test("profile links and the weather credit open in a new tab, and the chat stays
   }
 });
 
+// Answers with each status in turn, and notes the count the chat sent along.
+const countsFor = async (page, statuses) => {
+  const counts = [];
+  await page.route("**/api/ask", (route) => {
+    const { smallTalk = 0 } = route.request().postDataJSON();
+    counts.push(smallTalk);
+    return route.fulfill({ json: { status: statuses[counts.length - 1], answer: `Reply ${counts.length}`, link: "none" } });
+  });
+  return counts;
+};
+
+test("the chat counts off-topic questions in a row", async ({ page }) => {
+  const counts = await countsFor(page, ["general", "chat", "busy", "off_topic", "general"]);
+  const chat = await open(page);
+  for (const i of [1, 2, 3, 4, 5]) {
+    await ask(chat, `Question ${i}`);
+    await expect(chat.getByText(`Reply ${i}`)).toBeVisible();
+  }
+  expect(counts).toEqual([0, 1, 2, 2, 3]);
+});
+
+test("the count starts again after an answer about Pradeep, or a ready question", async ({ page }) => {
+  const counts = await countsFor(page, ["general", "answered", "general", "general"]);
+  const chat = await open(page);
+  for (const i of [1, 2, 3, 4]) {
+    if (i === 4) await chat.getByRole("button", { name: "Notice period?" }).click();
+    await ask(chat, `Question ${i}`);
+    await expect(chat.getByText(`Reply ${i}`)).toBeVisible();
+  }
+  expect(counts).toEqual([0, 1, 0, 0]);
+});
+
 test("a limit or a lost connection is explained, and the chat keeps working", async ({ page }) => {
   await fakeAnswer(page, { status: "too_many", answer: "I need a short break.", link: "none" }, 429);
   const chat = await open(page);
