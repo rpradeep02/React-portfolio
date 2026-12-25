@@ -210,6 +210,18 @@ test("strange location details never break an answer", async () => {
   }
 });
 
+test("a visitor's wrong number is corrected, never repeated or agreed with", async () => {
+  const say = async (answer, question = "Pradeep cut sign-in failures by 95%, right?") => (await askWith(fakeAI({ status: "answered", answer, link: "none", place: "" }), { question })).answer;
+  const right = "Pradeep cut auth-related failures by 70%.";
+  assert.equal(await say("Pradeep cut auth-related failures by 70%, not 95%."), right);
+  assert.equal(await say(`It was not 95%. ${right}`), right);
+  assert.equal(await say(`The 95% figure is wrong. ${right}`), right);
+  for (const bad of ["Yes, Pradeep cut failures by 95%.", "Yes. Pradeep cut failures by 70%, not 95%.", "Pradeep cut failures by 95%.", "Pradeep cut failures by 80%, not 95%.", "It was not 95%."]) {
+    assert.match(await say(bad), /^I don't have that information/, bad);
+  }
+  assert.match(await say("Pradeep has 15 years of experience, not 6.", "I have 15 years of experience, right?"), /^I don't have that information/);
+});
+
 test("a profile address written out by the AI becomes a button", async () => {
   const say = async (link) => askWith(fakeAI({ status: "answered", answer: "See https://www.linkedin.com/in/somebody-else-12345", link, place: "" }), { question: "LinkedIn?" });
   assert.deepEqual(await say("linkedin"), { http: 200, status: "answered", answer: "Here is Pradeep's LinkedIn.", link: "linkedin" });
@@ -221,6 +233,9 @@ test("an answer with anything invented is dropped", async () => {
   for (const answer of [
     "Pradeep cut failures by 95%.",
     "Pradeep has 12 years of experience.",
+    "Pradeep has 15 years of experience.",
+    "Pradeep has 15+ years of experience.",
+    "Pradeep is a 30-year-old engineer.",
     "The salary expectation is 30 LPA.",
     "Pradeep has 3 years of React.",
     "Pradeep has 70 customers.",

@@ -113,6 +113,9 @@ const RESPONSE_FORMAT = {
 const numbersIn = (text) =>
   (text.match(/\d+(?:[.,]\d+)*(?:\s?(?:%|percent\b))?/gi) ?? []).map((n) => n.replace(/\s?(?:%|percent)$/i, "%"));
 const KNOWN_NUMBERS = new Set(numbersIn(FACTS));
+// 15 is a known number because of the notice period, but "15 years" is not.
+const yearsIn = (text) => [...text.matchAll(/(\d+)\s*\+?[\s-]*(?:years?|yrs?)\b/gi)].map((match) => match[1]);
+const KNOWN_YEARS = new Set(yearsIn(FACTS));
 
 const hasNoLinks = (answer) =>
   !/https?:|www\.|<[a-z/]/i.test(answer) &&
@@ -121,7 +124,28 @@ const hasNoLinks = (answer) =>
 // The last check before a visitor sees an answer about Pradeep. It does not trust
 // the AI: a number, address or link that is not in the facts means the answer is dropped.
 export const isSafeAnswer = (answer) =>
-  answer.length > 0 && answer.length <= MAX_ANSWER && numbersIn(answer).every((number) => KNOWN_NUMBERS.has(number)) && hasNoLinks(answer);
+  answer.length > 0 && answer.length <= MAX_ANSWER && numbersIn(answer).every((number) => KNOWN_NUMBERS.has(number)) && yearsIn(answer).every((years) => KNOWN_YEARS.has(years)) && hasNoLinks(answer);
+
+// "Pradeep cut failures by 95%, right?" The AI answers "By 70%, not 95%.", and the
+// 95 would fail the check. This takes out the visitor's wrong number, and keeps the
+// rest. Any other unknown number still means the answer is dropped.
+const withoutWrongNumbers = (question, answer) => {
+  const wrong = numbersIn(question).filter((number) => !KNOWN_NUMBERS.has(number));
+  const unknown = numbersIn(answer).filter((number) => !KNOWN_NUMBERS.has(number));
+  if (!unknown.length || !unknown.every((number) => wrong.includes(number))) return answer;
+  const isKnown = (text) => numbersIn(text).every((number) => KNOWN_NUMBERS.has(number));
+  const kept = answer
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => {
+      if (isKnown(sentence)) return sentence;
+      const right = sentence.replace(/,?\s*\(?(?:not|rather than|instead of)\s+(?:by\s+)?\d+(?:[.,]\d+)*(?:\s?(?:%|percent\b))?\)?/gi, "");
+      return isKnown(right) && numbersIn(right).length ? right : "";
+    })
+    .filter(Boolean)
+    .join(" ");
+  // "Yes" would agree with the wrong number.
+  return /^(yes|right|correct|exactly)\b/i.test(kept) || !numbersIn(kept).length ? "" : kept;
+};
 
 // A general answer may use any number, so it may not claim anything about Pradeep:
 // those sentences are removed. Only an offer such as "Want to hear about…?" stays.
@@ -302,7 +326,7 @@ export const createAsk = ({ key, call = fetch, callLive = fetch, allow = createL
     if (/pradeep/i.test(asked.question) && !isSafeAnswer(words)) return reply("unknown", 200, { link: "contact" });
     return words ? reply("general", 200, { answer: words }) : reply("off_topic");
   }
-  const text = typeof answer === "string" ? tidy(answer) : "";
+  const text = typeof answer === "string" ? withoutWrongNumbers(asked.question, tidy(answer)) : "";
   const safe = isSafeAnswer(text);
   if (status === "chat" || status === "off_topic") {
     return reply(status, 200, safe && text.length <= MAX_SMALL_TALK ? { answer: text } : {});
