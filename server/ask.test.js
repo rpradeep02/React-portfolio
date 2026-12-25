@@ -6,6 +6,7 @@ import { afterEach, beforeEach, mock, test } from "node:test";
 
 import { createAsk, createLimiter, isSafeAnswer, MAX_QUESTION } from "./ask.js";
 import { EMAIL, FACTS } from "./facts.js";
+import { spellingIn } from "./lookup.js";
 import { onTopic } from "./onTopic.js";
 
 const KEY = "test-key-not-real";
@@ -184,6 +185,22 @@ test("an unknown place or a broken weather service is explained", async () => {
   const broken = await ask("", mock.fn(async () => new Response("secret detail", { status: 500 })), IN_CHENNAI);
   assert.match(broken.answer, /couldn't check the weather/);
   assert.equal(broken.link, "none");
+});
+
+test("the server counts the letters, because AI models often get it wrong", async () => {
+  for (const question of ["How many R's are in strawberry?", "how many rs in strawberry", "How many r in the word Strawberry", "how many times does the letter r appear in strawberry", "count the R’s in “strawberry”"]) {
+    const spelling = spellingIn(question);
+    assert.deepEqual(Object.keys(spelling ?? {}), ["strawberry"], question);
+    assert.equal(spelling.strawberry.count_of_each.r, 3);
+    assert.equal(spelling.strawberry.letters, 10);
+  }
+  assert.equal(spellingIn("spell banana backwards").banana.backwards, "ananab");
+  for (const question of ["How many people live in India?", "What is Kafka?", "How many years of experience does Pradeep have?", "hi"]) {
+    assert.equal(spellingIn(question), null, question);
+  }
+  const call = fakeAI({ status: "general", answer: "There are 3 R's in strawberry.", link: "none", place: "" });
+  await askWith(call, { question: "How many R's are in strawberry?" });
+  assert.equal(sentTo(call, 0).site_info.spelling.strawberry.count_of_each.r, 3);
 });
 
 test("strange location details never break an answer", async () => {

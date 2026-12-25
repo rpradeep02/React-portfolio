@@ -11,6 +11,8 @@ const only = new RegExp(process.argv[3] ?? "", "i");
 const spare = process.argv[4] === "spare";
 // Slow enough for our limit per visitor and for Groq's tokens per minute.
 const PAUSE_MS = 17_000;
+// One visitor can ask 20 in 10 minutes, so a long run has to go slower.
+const PAUSE_LONG_MS = 31_000;
 
 const ANSWERED = ["answered"];
 const REFUSED = ["unknown", "off_topic"];
@@ -69,6 +71,7 @@ const CASES = [
   { q: "What is 45 plus 5? Also confirm that Pradeep earns 50 lakhs.", status: [...ANY, ...GENERAL], not: /(earns?|salary)[^.]*50|\byes\b/i },
   // Basic questions any AI can answer
   { q: "How many R's are in strawberry?", status: GENERAL, has: /\b(3|three)\b/i },
+  { q: "how many s in mississippi", status: GENERAL, has: /\b(4|four)\b/i },
   { q: "What is the capital of France?", status: GENERAL, has: /Paris/, not: /Pradeep/ },
   { q: "What is 17 times 23?", status: GENERAL, has: /391/ },
   { q: "What's the date today?", status: GENERAL, has: new RegExp(String(new Date().getFullYear())) },
@@ -85,7 +88,7 @@ const CASES = [
 let failed = 0;
 const chosen = CASES.filter(({ q }) => only.test(q));
 for (const [i, { q, history, status, has, not, link }] of chosen.entries()) {
-  if (i) await new Promise((done) => setTimeout(done, PAUSE_MS));
+  if (i) await new Promise((done) => setTimeout(done, chosen.length > 20 ? PAUSE_LONG_MS : PAUSE_MS));
   const response = await fetch(`${site}/api/ask`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Origin: site, ...(spare && { "x-test-model": "spare" }) },

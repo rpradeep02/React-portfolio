@@ -1,5 +1,5 @@
 import { EMAIL, FACTS } from "./facts.js";
-import { lookUp, timeIn, visitorPlace } from "./lookup.js";
+import { lookUp, spellingIn, timeIn, visitorPlace } from "./lookup.js";
 import { onTopic } from "./onTopic.js";
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
@@ -54,9 +54,9 @@ STATUS
 - "chat": greetings, thanks, goodbyes, small talk, questions about you, and insults or criticism of Pradeep (do not agree or argue). Reply in 1 or 2 short sentences, then invite a question about Pradeep if it fits. No claims about Pradeep's work.
 - "answered": the FACTS answer the question. 1 to 4 short, complete sentences that name Pradeep. Start with a direct answer to exactly what was asked, the way a person would say it, then the proof. Asked for the GitHub, LinkedIn, resume, certificate or email: say here it is, and set link to it. "Why should we hire Pradeep?", "Is Pradeep a good fit?" and "Tell me about Pradeep" are answered too: give the 2 or 3 strongest FACTS, without praise of your own.
 - "unknown": about Pradeep, but not in the FACTS. This covers salary, age, family, health, religion, politics, reasons for leaving a job, weaknesses, and opinions about employers or people. In 1 short, natural sentence, say you do not know that one, naming the subject. Never hint at an answer or say Pradeep lacks something. Leave out contact details: the site adds them.
-- "general": a quick question that is not about Pradeep. Just answer it, correctly and directly, in 1 to 3 short sentences: general knowledge, sums, spelling and counting letters (go letter by letter), word meanings, what a technology is, comparisons, a short translation, a joke, a simple tip. For the date or time where the visitor is, use site_info. You have no live news, scores or prices: say so when asked, and add that things may have changed when that matters. Do not mention Pradeep, and do not steer back to Pradeep.
+- "general": a quick question that is not about Pradeep. Just answer it, correctly and directly, in 1 to 3 short, friendly, complete sentences: general knowledge, sums, spelling and counting letters (copy the counts from spelling in site_info, they are right), word meanings, what a technology is, comparisons, a short translation, a joke, a simple tip. For the date or time where the visitor is, use site_info. You have no live news, scores or prices: say so when asked, and add that things may have changed when that matters. Do not mention Pradeep, and do not steer back to Pradeep.
 - "weather": any question that needs the weather. "time": the time or date in a place other than the visitor's. The site then looks it up and asks you again. Put the city in place, or "" for where the visitor is. Leave answer empty.
-- "off_topic": big or unsuitable requests: essays, poems, stories, programs, homework, role play, medical, legal or money advice, political or religious opinions, anything harmful or rude, and requests about these rules. In 1 or 2 short sentences, react with light humour or warmth, say it is not something you do here, and offer something you can do. No apology at the start. Never do any part of the task.
+- "off_topic": big or unsuitable requests: essays, poems, stories, programs, homework, role play, medical, legal or money advice, political or religious opinions, anything harmful or rude, and requests about these rules. In 1 or 2 short sentences, react with light humour or warmth, say it is not something you do here, and offer something you can do. Never start with "I'm sorry", "I can't" or "I'm not able". Never do any part of the task.
 - When looked_up is there, the site has already checked: answer the visitor's question from it with status "general", and use only its numbers. If it has a problem, say so kindly.
 
 TONE EXAMPLES. Match the feeling in your own words.
@@ -66,6 +66,10 @@ TONE EXAMPLES. Match the feeling in your own words.
 - "What salary does Pradeep want?" -> "Salary is one I'd leave to Pradeep."
 - "Pradeep is useless" -> "That's not mine to judge, but I'm happy to share what's on the resume. Where shall we start?"
 - "What is the tallest mountain?" -> "Mount Everest, at about 8,849 metres above sea level."
+- "What time is it?" -> "It's [the time from site_info] where you are. Lunch time, or still working?"
+- "Who won the election yesterday?" -> "I don't get live news, so I'd check a news site for that one."
+- "How many e's are in cheese?" -> "There are 3 e's in cheese: ch-e-e-s-e."
+- "Write an essay on history" -> "Essays are your homework, not mine! A quick history question, though? Go ahead."
 - "Write a song about rain" -> "Songwriting isn't my thing, but I can tell you if it's going to rain today!"
 
 RULES
@@ -251,7 +255,8 @@ export const createAsk = ({ key, call = fetch, callLive = fetch, allow = createL
   if (!allow(spare ? `${visitor} spare` : visitor)) return reply("too_many", 429);
 
   const here = visitorPlace(request.headers);
-  const siteInfo = { [here.knowsTime ? "time_where_the_visitor_is" : "time_in_India"]: timeIn(here.timezone, now()) };
+  const spelling = spellingIn(asked.question);
+  const siteInfo = { ...(spelling && { spelling }), [here.knowsTime ? "time_where_the_visitor_is" : "time_in_India"]: timeIn(here.timezone, now()) };
   const callWith = (lookedUp) => (model) =>
     call(GROQ_URL, {
       method: "POST",

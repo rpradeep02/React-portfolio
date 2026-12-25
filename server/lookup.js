@@ -20,6 +20,25 @@ export const timeIn = (timeZone, now) => {
   return new Intl.DateTimeFormat("en-GB", format).format(now).replace(",", "").replace(/\s+/g, " ");
 };
 
+// AI models read words in chunks, not letters, so they often miscount the R's in
+// "strawberry". For such a question the server does the counting.
+const COUNTING = /\b(how many|count|number of|how often|spell|backwards?|reverse)\b/i;
+const LETTER = /\b(letters?|characters?|vowels?|consonants?|spell|backwards?|reverse)\b|(?<![a-z'’])(?!(?:as|is|us|[ai])\b)[a-z]['’]?s?(?![a-z'’])/i;
+const NOT_THE_WORD = /^(how|many|often|times?|the|are|there|does|have|has|had|and|for|you|can|letters?|characters?|vowels?|consonants?|words?|count|number|spell(ed)?|backwards?|reverse|what|tell|please|appear|occurs?|contain|total|with|this|that|her|his)$/i;
+
+export const spellingIn = (question) => {
+  if (!COUNTING.test(question) || !LETTER.test(question)) return null;
+  const words = (question.match(/(?<![a-z'’])[a-z]{3,40}(?![a-z'’])/gi) ?? []).map((word) => word.toLowerCase()).filter((word) => !NOT_THE_WORD.test(word));
+  if (!words.length) return null;
+  return Object.fromEntries(
+    [...new Set(words)].slice(0, 4).map((word) => {
+      const count = {};
+      for (const letter of word) count[letter] = (count[letter] ?? 0) + 1;
+      return [word, { spelled: [...word].join("-"), backwards: [...word].reverse().join(""), letters: word.length, count_of_each: count }];
+    }),
+  );
+};
+
 const isTimezone = (timeZone) => {
   try {
     return Boolean(timeZone && new Intl.DateTimeFormat("en", { timeZone }));

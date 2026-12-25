@@ -117,7 +117,7 @@ Visitors can pick a ready question or type their own.
   busy: each has its own free limit. About Pradeep, the AI only knows what is in
   `server/facts.js`. It also answers quick everyday questions from its own knowledge.
 - **Date, time and weather** come from the server (`server/lookup.js`), because an AI model
-  cannot know them. The weather is from Open-Meteo: free, no key, for sites without ads or
+  cannot know them. It also counts letters, which AI models often get wrong. The weather is from Open-Meteo: free, no key, for sites without ads or
   subscriptions. It needs the credit link that the chat shows. A weather question, or the
   time in another city, uses two of the day's AI questions.
 
@@ -155,7 +155,7 @@ npm run test:ai -- https://the-test-copy.vercel.app "" spare
 The last one checks the smaller model. The second one asks only the questions with those words. Prefer it for a small change: the
 live site shares the same daily limit, so a full run can leave visitors without the AI.
 
-It takes about 13 minutes and uses about 45 of the day's 100 questions. One visitor can ask 40 a
+It takes about 25 minutes and uses about 45 of the day's 100 questions. One visitor can ask 40 a
 day, so use a fresh test copy each time. Read the answers
 too: a rule can pass while the wording is still wrong.
 
