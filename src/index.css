@@ -561,7 +561,7 @@
   pointer-events: none;
 }
 .greeter > * { pointer-events: auto; }
-.greeter-figure { display: block; width: 72px; margin-left: auto; border-radius: 24px; }
+.greeter-figure { position: relative; z-index: 1; display: block; width: 72px; margin-left: auto; border-radius: 24px; }
 @media (max-width: 340px) { .greeter-figure { width: 52px; } }
 /* Greeter.jsx picks the free spot, and uses the same distances. */
 .greeter-bubble {
