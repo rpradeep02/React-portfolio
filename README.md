@@ -108,6 +108,10 @@ Job cards show `summary` first and `points` under "Show details"; both are in
 
 ## Ask about me (the AI chat)
 
+A small astronaut in the corner opens it (`src/components/ask/Greeter.jsx`). On the home
+page it greets each visitor once per visit, and it moves its speech bubble so that it never
+covers a link.
+
 Visitors can pick a ready question or type their own.
 
 - **Ready questions** use Pradeep's own answers in `src/components/ask/questions.js`.

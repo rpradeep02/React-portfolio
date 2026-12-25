@@ -38,15 +38,74 @@ test("a ready question is answered without using the AI, and links to the page",
   expect(calls).toBe(0);
 });
 
-test("the floating button never covers the first screen's links, and opens the chat further down", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 568 });
-  const floating = page.getByRole("button", { name: "Ask about me", exact: true });
-  await expect(page.getByRole("link", { name: "Email", exact: true })).toBeVisible();
-  await expect(floating).toBeHidden();
+test("the astronaut greets once, and opens the chat", async ({ page }) => {
+  const greeting = page.getByRole("button", { name: /Hey, I'm Pradeep's AI!/ });
+  const astronaut = page.getByRole("button", { name: "Ask my AI" });
+  await expect(greeting).toBeVisible();
+  await greeting.click();
+  const chat = page.getByRole("dialog", { name: "Ask about Pradeep" });
+  await expect(chat).toBeVisible();
+  await expect(astronaut).toBeHidden();
 
+  await page.keyboard.press("Escape");
+  await expect(chat).toBeHidden();
+  await expect(astronaut).toBeVisible();
+
+  // Not again in this visit, but the astronaut stays.
+  await page.reload();
+  await expect(astronaut).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(greeting).toBeHidden();
+});
+
+test("the astronaut gets the keyboard focus back when the chat closes", async ({ page }) => {
+  const astronaut = page.getByRole("button", { name: "Ask my AI" });
+  await astronaut.focus();
+  await page.keyboard.press("Enter");
+  const chat = page.getByRole("dialog", { name: "Ask about Pradeep" });
+  await expect(chat).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(chat).toBeHidden();
+  await expect(astronaut).toBeFocused();
+});
+
+test("the greeting can be closed, and ends when a visitor scrolls", async ({ page }) => {
+  const greeting = page.getByRole("button", { name: /Hey, I'm Pradeep's AI!/ });
+  await expect(greeting).toBeVisible();
   await page.locator("#about").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
-  await floating.click();
-  await expect(page.getByRole("dialog", { name: "Ask about Pradeep" })).toBeVisible();
+  await expect(greeting).toBeHidden();
+  await expect(page.getByRole("button", { name: "Ask my AI" })).toBeVisible();
+
+  await page.reload();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.getByRole("button", { name: "Close this message" }).click();
+  await expect(greeting).toBeHidden();
+  await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test.describe("the astronaut and its greeting never cover the first screen's links", () => {
+  // Each test sets its own size, so one device is enough.
+  test.skip(({ browserName, viewport }) => browserName !== "webkit" || viewport.width > 500, "checked on one device");
+  for (const [width, height] of [[320, 568], [360, 640], [390, 664], [412, 839], [844, 390], [1366, 768]]) {
+    test(`at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.reload();
+      await expect(page.getByRole("button", { name: "Ask my AI" })).toBeVisible();
+      const greeting = page.locator(".greeter-bubble");
+      // On the smallest phones there is no free place for it.
+      if (width > 320) await expect(greeting).toBeVisible();
+      await page.waitForTimeout(1500); // The entrance.
+      const covered = await page.evaluate(() => {
+        const box = (el) => el.getBoundingClientRect();
+        const parts = [...document.querySelectorAll(".greeter-figure, .greeter-bubble")].map(box);
+        return [...document.querySelectorAll(".hero-links a, .hero-scroll")]
+          .filter((link) => parts.some((p) => p.left < box(link).right && p.right > box(link).left && p.top < box(link).bottom && p.bottom > box(link).top))
+          .map((link) => link.textContent);
+      });
+      expect(covered).toEqual([]);
+      await expect(greeting).toHaveCount(width > 320 ? 1 : 0);
+    });
+  }
 });
 
 test("a question card on the page opens the chat with its answer", async ({ page }) => {
