@@ -296,6 +296,26 @@ test("after four off-topic questions in a row, the visitor hears about the free 
   assert.equal(weather.link, "weather");
 });
 
+test("somebody with sad news gets no joke and no word about limits", async () => {
+  const ai = { status: "general", answer: "I'm so sorry for your loss.", link: "none", place: "", pitch: "Interview Pradeep, it will cheer you up!" };
+  for (const question of ["my grandfather died yesterday", "I lost my job", "I feel depressed", "my mom is in hospital"]) {
+    for (const smallTalk of [0, 4]) {
+      const call = fakeAI(ai);
+      const result = await askWith(call, { question, smallTalk });
+      assert.deepEqual([result.answer, result.link], [ai.answer, "none"], question);
+      assert.equal(sentTo(call, 0).site_info.pitch, undefined);
+    }
+  }
+});
+
+test("the visitor's own time needs only one question to the AI", async () => {
+  const call = lookingUp("time", "", "never asked");
+  const history = [{ from: "assistant", text: "Pradeep prefers Chennai." }];
+  const result = await askWith(call, { question: "what time is it", history }, { headers: IN_CHENNAI, now: () => NOW });
+  assert.equal(result.answer, "In Chennai it's Friday 25 December 2026 at 1:05 pm.");
+  assert.equal(call.mock.callCount(), 1);
+});
+
 test("a playful line never carries a claim, a promise or a plea", async () => {
   for (const pitch of ["Pradeep has ten years at Google, so set up an interview!", "Interview Pradeep, the best engineer around.", "Please, please interview Pradeep.", "Interview Pradeep for 45 lakhs.", "Interview Pradeep at https://example.com", "Nice weather!", `Interview Pradeep ${"soon ".repeat(40)}`, "", undefined]) {
     const result = await askWith(fakeAI({ status: "general", answer: "It's Paris.", link: "none", place: "", pitch }), { question: "Capital of France?" });

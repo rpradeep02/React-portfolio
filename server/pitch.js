@@ -5,6 +5,10 @@ const MAX_PITCH = 150;
 const ABOUT_AN_INTERVIEW = /\b(interview\w*|hire|hiring|meet\w*|call|chat|team)\b/i;
 const NOT_A_JOKE = /\d|https?:|www\.|@|<|\b(years?|built|works?|worked|led|managed|degree|experts?|certified|best|guarantee\w*|promise\w*|salary|cheap|available|please|beg\w*|desperate\w*)\b/i;
 
+// No joke, and no word about limits, when somebody shares something hard.
+const HARD = /\b(died|dies|dying|death|dead|passed away|funeral|grie(?:f|v)\w*|suicid\w*|kill\w*|cancer|hospital|sick|ill|illness|accident|divorce\w*|depress\w*|anxi\w*|lonely|sad|crying|abus\w*|laid off|lost (?:my|our)|war|earthquake|flood|cyclone|attack\w*)\b/i;
+export const isHardTopic = (question) => HARD.test(question);
+
 // Every other answer: 3 of 5 everyday questions in a row, never two together.
 // A message cut at `cutAt` may have had its line at the end, so that one counts.
 export const isPitchTurn = (earlier, cutAt) => {

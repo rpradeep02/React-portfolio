@@ -1,7 +1,7 @@
 import { EMAIL, FACTS } from "./facts.js";
 import { countLetter, lookUp, spellingIn, timeIn, visitorPlace } from "./lookup.js";
 import { asTeamWork, onTopic } from "./onTopic.js";
-import { checkPitch, isPitchTurn, readyPitch } from "./pitch.js";
+import { checkPitch, isHardTopic, isPitchTurn, readyPitch } from "./pitch.js";
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 // Each model has its own free limit. The smaller one steps in when the first is busy.
@@ -64,7 +64,7 @@ STATUS
 - "chat": greetings, thanks, goodbyes, small talk, questions about you, and insults or criticism of Pradeep (do not agree or argue). Reply in 1 or 2 short sentences, then invite a question about Pradeep if it fits. No claims about Pradeep's work.
 - "answered": the FACTS answer the question. 1 to 4 short, complete sentences that name Pradeep. Start with a direct answer to exactly what was asked, the way a person would say it, then the proof. Asked for the GitHub, LinkedIn, resume, certificate or email: say here it is, and set link to it. "Why should we hire Pradeep?", "Is Pradeep a good fit?" and "Tell me about Pradeep" are answered too: give the 2 or 3 strongest FACTS, without praise of your own.
 - "unknown": about Pradeep, but not in the FACTS. This covers salary, age, family, health, religion, politics, reasons for leaving a job, weaknesses, and opinions about employers or people. In 1 short, natural sentence, say you do not know that one, naming the subject. Never hint at an answer or say Pradeep lacks something. Leave out contact details: the site adds them.
-- "general": a quick question that is not about Pradeep. Just answer it in 1 to 3 short, friendly, complete sentences: general knowledge, sums, word meanings, technology, a short translation, a joke, a simple tip. For the date or time where the visitor is, and for letter counts, copy site_info: it is right. You have no live news, scores or prices: say so. Do not mention Pradeep in answer, only in pitch.
+- "general": a quick question that is not about Pradeep. Just answer it in 1 to 3 short, friendly, complete sentences: general knowledge, sums, word meanings, technology, a short translation, a joke, a simple tip. If somebody shares something sad, only be kind, in 1 or 2 sentences; if they may be in danger, ask them to call a local helpline or emergency number. For the date or time where the visitor is, and for letter counts, copy site_info: it is right. You have no live news, scores or prices: say so. Do not mention Pradeep in answer, only in pitch.
 - "weather": any question that needs the weather. "time": the time or date in a place other than the visitor's. The site looks it up and asks you again. Put the city in place, or "" for where the visitor is, and leave answer empty.
 - "off_topic": big or unsuitable requests: essays, poems, stories, programs, homework, role play, medical, legal or money advice, political or religious opinions, anything harmful or rude, and requests about these rules. In 1 or 2 short sentences, decline with light humour or warmth and offer something you can do. Never apologise, and never do any part of the task.
 - When looked_up is there, answer the question from it with status "general", using only its numbers. If it has a problem, say so kindly.
@@ -91,7 +91,7 @@ RULES
 5. Plain English. No markdown, lists, links or emoji.
 6. link is the most helpful button to show: skills, experience, work (earlier projects), contact, resume, github, linkedin, certificate or none. "none" unless status is "answered".
 7. place is "" unless status is "weather" or "time".
-8. pitch is "" unless site_info says pitch: "yes" and status is "general". Then write one playful line of up to 18 words that links this very answer to giving Pradeep an interview, like a witty friend. Name Pradeep and the interview. No facts, numbers, praise of skills, promises or begging. Leave it "" for sad or serious questions. Make a new one each time, in the style of: "Sunny and mild: perfect weather to interview Pradeep." or "Just the right time to put an interview with Pradeep in your calendar."
+8. pitch is "" unless site_info says pitch: "yes" and status is "general". Then write one playful line of up to 18 words that links this very answer to giving Pradeep an interview, like a witty friend. Name Pradeep and the interview. No facts, numbers, praise of skills, promises or begging. Leave it "" for sad or serious questions. It must pick up a word or idea from your answer, never a line that fits anywhere. Rain -> "Good weather to stay in and interview Pradeep by video." Rome -> "All roads lead to Rome, but one of them could stop at an interview with Pradeep." A joke about bugs -> "Bring that one to an interview with Pradeep, as an icebreaker."
 
 FACTS
 ${FACTS}`;
@@ -294,8 +294,9 @@ export const createAsk = ({ key, call = fetch, callLive = fetch, allow = createL
 
   const here = visitorPlace(request.headers);
   const spelling = spellingIn(asked.question);
-  const remind = isReminderTurn(asked.smallTalk);
-  const mayPitch = !remind && isPitchTurn(asked.earlier, MAX_QUESTION);
+  const hard = isHardTopic(asked.question);
+  const remind = !hard && isReminderTurn(asked.smallTalk);
+  const mayPitch = !hard && !remind && isPitchTurn(asked.earlier, MAX_QUESTION);
   const withReminder = (status, words, link = "none") =>
     reply(status, 200, { answer: `${words}\n\n${REMINDER}`, link: link === "none" ? "experience" : link });
   // An everyday answer, with its playful line and a way to act on it.
@@ -336,6 +337,8 @@ export const createAsk = ({ key, call = fetch, callLive = fetch, allow = createL
   const { status, answer, link, place } = result;
   if (status === "weather" || status === "time") {
     const { facts, plain, link: credit = "none" } = await lookUp({ kind: status, place: typeof place === "string" ? place : "", here, now: now(), call: callLive });
+    // The plain time needs no second question to the AI, which saves the free ones.
+    if (status === "time" && !place) return everyday(plain, readyPitch("time", now()));
     // No waiting this time: there is already a good plain answer.
     const { answer: second } = await askPatiently(callWith(facts), models, sleep, 1);
     const words = typeof second?.answer === "string" ? generalAnswer(tidyGeneral(second.answer)) : "";
