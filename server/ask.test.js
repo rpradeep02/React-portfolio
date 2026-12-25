@@ -210,6 +210,13 @@ test("strange location details never break an answer", async () => {
   }
 });
 
+test("a profile address written out by the AI becomes a button", async () => {
+  const say = async (link) => askWith(fakeAI({ status: "answered", answer: "See https://www.linkedin.com/in/somebody-else-12345", link, place: "" }), { question: "LinkedIn?" });
+  assert.deepEqual(await say("linkedin"), { http: 200, status: "answered", answer: "Here is Pradeep's LinkedIn.", link: "linkedin" });
+  assert.equal((await say("toString")).status, "unknown");
+  assert.equal((await say("skills")).status, "unknown");
+});
+
 test("an answer with anything invented is dropped", async () => {
   for (const answer of [
     "Pradeep cut failures by 95%.",

@@ -30,6 +30,10 @@ const LIMITS = [
 
 const LINKS = ["skills", "experience", "work", "contact", "resume", "github", "linkedin", "certificate", "none"];
 
+// The AI likes to write these addresses out, and the last check drops them. The
+// button has the right address, so the visitor gets that with a plain sentence.
+const PROFILE = { github: "Here is Pradeep's GitHub.", linkedin: "Here is Pradeep's LinkedIn.", resume: "Here is Pradeep's resume.", certificate: "Here is Pradeep's Claude certificate." };
+
 const CONTACT = `You can ask Pradeep directly at ${EMAIL}.`;
 // Used when the AI cannot answer, or when its own words fail the last check.
 const REPLIES = {
@@ -70,6 +74,7 @@ TONE EXAMPLES. Match the feeling in your own words.
 - "Who won the election yesterday?" -> "I don't get live news, so I'd check a news site for that one."
 - "How many e's are in cheese?" -> "There are 3 e's in cheese: ch-e-e-s-e."
 - "Write an essay on history" -> "Essays are your homework, not mine! A quick history question, though? Go ahead."
+- "Can I see the LinkedIn?" -> "Sure, here is Pradeep's LinkedIn." with link linkedin. Never write the address.
 - "Write a song about rain" -> "Songwriting isn't my thing, but I can tell you if it's going to rain today!"
 
 RULES
@@ -302,6 +307,7 @@ export const createAsk = ({ key, call = fetch, callLive = fetch, allow = createL
   if (status === "chat" || status === "off_topic") {
     return reply(status, 200, safe && text.length <= MAX_SMALL_TALK ? { answer: text } : {});
   }
+  if (status === "answered" && !safe && Object.hasOwn(PROFILE, link)) return reply("answered", 200, { answer: PROFILE[link], link });
   const facts = status === "answered" && safe ? onTopic(asked.question, text) : "";
   if (!facts) {
     const kind = status === "unknown" && safe && text.length <= MAX_SMALL_TALK;
