@@ -15,6 +15,7 @@ AVAILABILITY
 - Pradeep prefers Chennai and is happy to relocate to Bangalore (Bengaluru).
 - Open to remote, hybrid and on-site roles.
 - Contact: ${EMAIL} or the contact form on this site.
+- GitHub: rpradeep02. The site can show a button for Pradeep's GitHub, LinkedIn, resume and certificate.
 
 SKILLS
 - Languages and frameworks: Ruby, Ruby on Rails, React, TypeScript, Elixir, Erlang, JavaScript. Three.js on this portfolio site.

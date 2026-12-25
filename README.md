@@ -114,14 +114,22 @@ Visitors can pick a ready question or type their own.
   They never use the AI.
 - **Typed questions** go to `/api/ask` (`api/ask.js` and `server/ask.js`), which asks
   Groq's `openai/gpt-oss-120b`, or the smaller `openai/gpt-oss-20b` when the first is
-  busy: each has its own free limit. The AI only knows what is in `server/facts.js`.
+  busy: each has its own free limit. About Pradeep, the AI only knows what is in
+  `server/facts.js`. It also answers quick everyday questions from its own knowledge.
+- **Date, time and weather** come from the server (`server/lookup.js`), because an AI model
+  cannot know them. It also counts letters, which AI models often get wrong. The weather is from Open-Meteo: free, no key, for sites without ads or
+  subscriptions. It needs the credit link that the chat shows. A weather question, or the
+  time in another city, uses two of the day's AI questions.
 
 When the resume or a job changes, update `server/facts.js` too.
 
 What keeps it safe:
 
 - The key stays on the server. The browser never sees it.
-- The server drops any answer with a number, address or link that is not in the facts.
+- The server drops any answer about Pradeep with a number, address or link that is not in
+  the facts. From everyday answers it removes any claim about Pradeep.
+- Essays, code, role play and medical, legal or money advice are politely refused.
+- For the weather, Open-Meteo only gets a place name, or the visitor's area to about 10 km.
 - Asked about one tool, such as Kafka, it also removes other work that the facts do not
   connect to that tool (`server/onTopic.js`).
 - Greetings and polite refusals are the AI's own words, but short, and they pass the same
@@ -147,7 +155,7 @@ npm run test:ai -- https://the-test-copy.vercel.app "" spare
 The last one checks the smaller model. The second one asks only the questions with those words. Prefer it for a small change: the
 live site shares the same daily limit, so a full run can leave visitors without the AI.
 
-It takes about 8 minutes and uses 29 of the day's 100 questions. One visitor can ask 40 a
+It takes about 25 minutes and uses about 45 of the day's 100 questions. One visitor can ask 40 a
 day, so use a fresh test copy each time. Read the answers
 too: a rule can pass while the wording is still wrong.
 

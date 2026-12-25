@@ -81,6 +81,22 @@ test("a typed question shows the AI's answer, and the next one carries the conve
   ]);
 });
 
+test("profile links and the weather credit open in a new tab, and the chat stays", async ({ page }) => {
+  const chat = await open(page);
+  for (const [link, name, href] of [
+    ["github", "Open Pradeep's GitHub", "https://github.com/rpradeep02"],
+    ["linkedin", "Open Pradeep's LinkedIn", /^https:\/\/www\.linkedin\.com\/in\//],
+    ["weather", "Weather data by Open-Meteo.com", "https://open-meteo.com/"],
+  ]) {
+    await page.unroute("**/api/ask");
+    await fakeAnswer(page, { status: "general", answer: `Here is the ${link}.`, link });
+    await ask(chat, link);
+    const button = chat.getByRole("link", { name });
+    await expect(button).toHaveAttribute("href", href);
+    await expect(button).toHaveAttribute("target", "_blank");
+  }
+});
+
 test("a limit or a lost connection is explained, and the chat keeps working", async ({ page }) => {
   await fakeAnswer(page, { status: "too_many", answer: "I need a short break.", link: "none" }, 429);
   const chat = await open(page);

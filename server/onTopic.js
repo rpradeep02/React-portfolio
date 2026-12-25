@@ -28,19 +28,28 @@ const sourceOf = (sentence) => {
   return best.score >= 0.5 ? best.line : null;
 };
 
+const DID = "[a-z]+ed|built|cut|made|wrote|led";
+// "Pradeep did A; delivered B; and built C." becomes three sentences, so each one
+// can be checked by itself.
+const inSentences = (answer) => answer.replace(new RegExp(`(?:;\\s+(?:and\\s+)?|,\\s+and\\s+)(?:also\\s+)?(?=(?:${DID})\\b)`, "g"), ". Pradeep ");
+
+// The facts call these team work. The AI sometimes says Pradeep built them.
+const TEAM_WORK = "harness|single sign-on|SSO";
+export const asTeamWork = (answer) =>
+  answer.replace(new RegExp(`\\b(?:built|designed|created|developed|made|led|implemented|delivered)(?=\\s+(?:(?:an?|the)\\s+)?(?:(?!and\\b)[\\w-]+\\s+){0,3}(?:${TEAM_WORK})\\b)`, "gi"), "contributed to");
+
 export const onTopic = (question, answer) => {
   const asked = TOOLS.filter((tool) => names(question, tool));
   if (!asked.length) return answer;
   const aboutIt = (line) => asked.some((tool) => names(line, tool));
   const work = WORK.filter(aboutIt).map((line) => line.slice(2));
   const allowed = work.join(" ");
-  const kept = answer
-    .split(/(?<=[.!?])\s+(?=[A-Z])/)
-    .filter((sentence) => {
+  const pieces = inSentences(answer).split(/(?<=[.!?])\s+(?=[A-Z])/);
+  const onlyAboutIt = pieces.filter((sentence) => {
       const source = sourceOf(sentence);
       return (!source || aboutIt(source)) && percentsIn(sentence).every((n) => percentsIn(allowed).includes(n));
-    })
-    .join(" ");
+    });
+  const kept = onlyAboutIt.length === pieces.length ? answer : onlyAboutIt.join(" ");
   if (!kept) return work.length ? work.slice(0, 2).join(" ") : `${asked.join(" and ")}: yes, on the list of tools Pradeep works with.`;
   // A bare "Yes, Pradeep has worked with Kafka." says too little.
   return /^yes\b/i.test(kept) && kept.length < 60 && work.length ? `${kept} ${work[0]}` : kept;

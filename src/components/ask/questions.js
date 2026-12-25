@@ -1,3 +1,5 @@
+import { certifications, profile } from "../../constants";
+
 // The ready questions. Pradeep's own answers, written in advance: they cost
 // nothing and work even when the AI is not available.
 export const questions = [
@@ -14,4 +16,9 @@ export const LINKS = {
   work: { link: "See earlier projects", href: "/#work" },
   contact: { link: "Contact Pradeep", href: "/#contact" },
   resume: { link: "Open the resume", href: "/resume.pdf", file: true },
+  github: { link: "Open Pradeep's GitHub", href: profile.githubUrl, outside: true },
+  linkedin: { link: "Open Pradeep's LinkedIn", href: profile.linkedinUrl, outside: true },
+  certificate: { link: "View the certificate", href: certifications[0].url, outside: true },
+  // Open-Meteo asks for this credit next to its weather.
+  weather: { link: "Weather data by Open-Meteo.com", href: "https://open-meteo.com/", outside: true },
 };

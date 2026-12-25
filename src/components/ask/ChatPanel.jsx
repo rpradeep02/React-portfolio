@@ -125,7 +125,7 @@ const ChatPanel = ({ first, onClose }) => {
       <div className='flex items-center justify-between gap-3 pl-6 pr-3 py-3 border-b border-secondary/20'>
         <div>
           <p className='font-bold text-[17px]'>Ask about Pradeep</p>
-          <p className='text-secondary text-[13px]'>AI assistant, answers about Pradeep&apos;s work</p>
+          <p className='text-secondary text-[13px]'>AI assistant for Pradeep&apos;s work and quick questions</p>
         </div>
         <button type='button' onClick={onClose} aria-label='Close chat' className='focus-ring w-11 h-11 rounded-xl grid place-items-center hover:bg-tertiary'>
           <svg aria-hidden='true' width='18' height='18' viewBox='0 0 18 18' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round'><path d='M3 3l12 12M15 3L3 15' /></svg>
@@ -133,7 +133,7 @@ const ChatPanel = ({ first, onClose }) => {
       </div>
 
       <div ref={log} aria-live='polite' className='flex-1 min-h-0 overflow-y-auto overscroll-contain px-6 py-5 flex flex-col gap-4 text-[15px] leading-relaxed'>
-        <p>Hi! I&apos;m the AI assistant on this site. I can tell you about Pradeep&apos;s jobs, skills and projects. What would you like to know?</p>
+        <p>Hi! I&apos;m the AI assistant on this site. I can tell you about Pradeep&apos;s jobs, skills and projects, and help with basic questions too. What would you like to know?</p>
         {messages.map((m, i) =>
           m.mine ? (
             <p key={i} className='self-end max-w-[85%] bg-accent-dark rounded-2xl rounded-br px-4 py-2.5'>{m.text}</p>
@@ -141,8 +141,8 @@ const ChatPanel = ({ first, onClose }) => {
             <div key={i}>
               <p>{m.text}</p>
               {m.href &&
-                (m.file ? (
-                  <a href={m.href} className={`focus-ring ${LINK}`}>{m.link}</a>
+                (m.file || m.outside ? (
+                  <a href={m.href} {...(m.outside && { target: "_blank", rel: "noreferrer" })} className={`focus-ring ${LINK}`}>{m.link}</a>
                 ) : (
                   <Link to={m.href} onClick={onClose} className={`focus-ring ${LINK}`}>{m.link}</Link>
                 ))}
@@ -171,7 +171,7 @@ const ChatPanel = ({ first, onClose }) => {
           <input ref={input} value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={300} aria-label='Your question' placeholder='Type your question' className='focus-ring flex-1 min-w-0 min-h-[46px] bg-tertiary border border-secondary/40 rounded-xl px-4 text-[16px] placeholder:text-secondary' />
           <button type='submit' className='focus-ring min-h-[46px] px-5 rounded-xl bg-accent-dark font-bold'>Ask</button>
         </form>
-        <p className='text-secondary text-[12px] leading-snug'>AI answers can be wrong. Questions you type go to Groq, an AI company, so please don&apos;t share private details.</p>
+        <p className='text-secondary text-[12px] leading-snug'>AI answers can be wrong. Questions you type go to Groq, an AI company, so please don&apos;t share private details. If you ask about the weather, your rough area goes to Open-Meteo.</p>
       </div>
     </motion.div>
   );
