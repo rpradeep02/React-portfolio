@@ -6,6 +6,7 @@ import { afterEach, beforeEach, mock, test } from "node:test";
 
 import { createAsk, createLimiter, isSafeAnswer, MAX_QUESTION } from "./ask.js";
 import { EMAIL, FACTS } from "./facts.js";
+import { onTopic } from "./onTopic.js";
 
 const KEY = "test-key-not-real";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -151,7 +152,8 @@ test("when the AI fails, the visitor gets a kind message and no details leak", a
     assert.equal(result.link, "contact");
     assert.ok(!JSON.stringify(result).includes("secret detail"));
   }
-  assert.equal(logged.length, 5);
+  // Once for each model.
+  assert.equal(logged.length, 10);
   assert.ok(!logged.join().includes(question) && !logged.join().includes(KEY));
 });
 
@@ -177,6 +179,32 @@ test("when the first model is busy, the smaller one answers at once", async () =
   asked.length = 0;
   await askWith(call, undefined, { spareOnly: () => true });
   assert.deepEqual(asked, ["openai/gpt-oss-20b"]);
+});
+
+test("when the first model's answer is cut off, the smaller one answers", async () => {
+  const good = fakeAI({ status: "chat", answer: "Hello there!", link: "none" });
+  const bad = [fakeAI('{"status":"chat","answ'), fakeAI(null), mock.fn(async () => new Response("", { status: 400 }))];
+  for (const cutOff of bad) {
+    const call = (url, options) => (JSON.parse(options.body).model.endsWith("120b") ? cutOff() : good());
+    assert.equal((await askWith(call)).answer, "Hello there!");
+  }
+});
+
+test("work that does not name the tool is left out of an answer about that tool", async () => {
+  const sync = "Pradeep designed a Kafka-based CRM activity sync with custom object support, processing millions of events per day.";
+  const pollers = "Pradeep built public pollers that made sync 75% faster for opportunities, accounts and leads.";
+  assert.equal(onTopic("what about his work in kafka", `${sync} ${pollers}`), sync);
+  assert.equal(onTopic("Kafka?", `Yes, Pradeep has worked with Kafka. ${sync} Another project ran 75% faster.`), `Yes, Pradeep has worked with Kafka. ${sync}`);
+  assert.equal(onTopic("Kafka?", "Pradeep used Kafka to make public pollers sync 75% faster for accounts and leads."), "");
+
+  // Everything else stays as it is.
+  const oauth = "Pradeep hardened OAuth sign-in for Salesforce, Dynamics and HubSpot. This removed token-refresh race conditions and cut auth-related failures by 70%.";
+  assert.equal(onTopic("What has Pradeep done with Salesforce?", `${oauth} ${sync}`), oauth);
+  assert.equal(onTopic("What has Pradeep done at SalesLoft?", `${sync} ${pollers}`), `${sync} ${pollers}`);
+  assert.equal(onTopic("Does Pradeep know React?", "Pradeep knows React and TypeScript."), "Pradeep knows React and TypeScript.");
+
+  const result = await askWith(fakeAI({ status: "answered", answer: `${sync} ${pollers}`, link: "experience" }), { question: "Has Pradeep used Kafka?" });
+  assert.equal(result.answer, sync);
 });
 
 test("the live site never lets a visitor choose the model", () => {

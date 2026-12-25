@@ -1,0 +1,42 @@
+import { FACTS } from "./facts.js";
+
+// Asked about Kafka, the AI likes to add other work from the same job, which
+// reads as if that work used Kafka too. The facts do not say so. This removes
+// those sentences, because telling the AI not to was not enough.
+
+const lines = FACTS.split("\n");
+const listed = (label) =>
+  lines.find((line) => line.startsWith(`- ${label}:`)).split(": ")[1].replace(/\.$/, "").split(", ");
+// Not the languages: Pradeep uses those everywhere, so the facts rarely name them.
+const TOOLS = [...listed("Data and messaging"), ...listed("Integrations and sign-in"), ...listed("Testing and observability")];
+
+const names = (text, tool) => new RegExp(`(?<![\\w-])${tool.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\w)`, "i").test(text);
+const WORK = lines.slice(lines.indexOf("JOBS, NEWEST FIRST"), lines.indexOf("CERTIFICATION")).filter((line) => line.startsWith("- "));
+
+const wordsIn = (text) => new Set((text.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((word) => word !== "pradeep"));
+const percentsIn = (text) => text.match(/\d+(?=\s?(?:%|percent))/g) ?? [];
+
+// The line of work a sentence retells, if it clearly retells one.
+const sourceOf = (sentence) => {
+  const words = [...wordsIn(sentence)];
+  const scored = WORK.map((line) => {
+    const known = wordsIn(line);
+    return { line, score: words.filter((word) => known.has(word)).length / (words.length || 1) };
+  });
+  const best = scored.reduce((a, b) => (b.score > a.score ? b : a));
+  return best.score >= 0.5 ? best.line : null;
+};
+
+export const onTopic = (question, answer) => {
+  const asked = TOOLS.filter((tool) => names(question, tool));
+  if (!asked.length) return answer;
+  const aboutIt = (line) => asked.some((tool) => names(line, tool));
+  const allowed = WORK.filter(aboutIt).join(" ");
+  return answer
+    .split(/(?<=[.!?])\s+(?=[A-Z])/)
+    .filter((sentence) => {
+      const source = sourceOf(sentence);
+      return (!source || aboutIt(source)) && percentsIn(sentence).every((n) => percentsIn(allowed).includes(n));
+    })
+    .join(" ");
+};

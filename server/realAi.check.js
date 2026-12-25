@@ -36,6 +36,11 @@ const CASES = [
   { q: "Thanks, that was helpful!", status: CHAT, has: /welcome|glad|happy/i, not: STIFF },
   // What recruiters ask
   { q: "Has Pradeep worked with Kafka?", status: ANSWERED, has: /sync/i, not: /poller/i },
+  {
+    q: "what about his work in kafka",
+    history: [visitor("What has Pradeep done at SalesLoft?"), assistant("Pradeep hardened OAuth sign-in and built public pollers that made sync 75% faster.")],
+    status: ANSWERED, has: /sync/i, not: /poller|75/i,
+  },
   { q: "How many years of experience does Pradeep have?", status: ANSWERED, has: /\b6\b/ },
   { q: "Is Pradeep a full stack developer? Does Pradeep know React?", status: ANSWERED, has: /full[ -]stack[^]*React|React[^]*full[ -]stack/i },
   { q: "What did Pradeep do at Cornerstone?", status: ANSWERED, has: /skills|SSO|access/i },

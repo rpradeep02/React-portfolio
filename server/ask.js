@@ -1,4 +1,5 @@
 import { EMAIL, FACTS } from "./facts.js";
+import { onTopic } from "./onTopic.js";
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 // Each model has its own free limit. The smaller one steps in when the first is busy.
@@ -172,22 +173,42 @@ const visitorMessage = ({ question, earlier }) =>
 
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
-// When one model is at its limit, asks the next one. When all are, waits a little
-// and tries again. The visitor keeps seeing "Thinking…" instead of an error.
-const callPatiently = async (callModel, models, sleep) => {
+// One try with one model. Gives back { answer }, { wait } when it is at its limit,
+// or {} when something went wrong. Never logs the question or the key.
+const tryModel = async (callModel, model) => {
+  try {
+    const response = await callModel(model);
+    if (response.status === 429) {
+      // A little extra, so the next try is not a moment too early.
+      return { wait: (Number(response.headers.get("retry-after")) || 2) * 1000 + 300 };
+    }
+    if (!response.ok) {
+      console.error("ask: the AI provider answered with", response.status, "for", model);
+      return {};
+    }
+    const data = await response.json();
+    return { answer: JSON.parse(data.choices[0].message.content) };
+  } catch (error) {
+    console.error("ask: no usable answer,", error.name, "from", model);
+    return {};
+  }
+};
+
+// When one model is at its limit or fails, asks the next one. When they are only
+// busy, waits a little and tries again. The visitor keeps seeing "Thinking…".
+const askPatiently = async (callModel, models, sleep) => {
   let waited = 0;
   for (let round = 1; ; round += 1) {
-    let shortest = Infinity;
-    let busy;
+    const waits = [];
     for (const model of models) {
-      const response = await callModel(model);
-      if (response.status !== 429) return response;
-      // A little extra, so the next try is not a moment too early.
-      const wait = (Number(response.headers.get("retry-after")) || 2) * 1000 + 300;
-      if (wait < shortest) [shortest, busy] = [wait, response];
+      const { answer, wait } = await tryModel(callModel, model);
+      if (answer) return { answer };
+      if (wait) waits.push(wait);
     }
+    if (!waits.length) return { problem: "unavailable" };
+    const shortest = Math.min(...waits);
     waited += shortest;
-    if (round === MAX_ROUNDS || waited > MAX_WAIT_MS) return busy;
+    if (round === MAX_ROUNDS || waited > MAX_WAIT_MS) return { problem: shortest > 120_000 ? "used_up" : "busy" };
     await sleep(shortest);
   }
 };
@@ -207,8 +228,8 @@ export const createAsk = ({ key, call = fetch, allow = createLimiter(), sleep = 
   const spare = spareOnly(request);
   if (!allow(spare ? `${visitor} spare` : visitor)) return reply("too_many", 429);
 
-  try {
-    const response = await callPatiently((model) => call(GROQ_URL, {
+  const callModel = (model) =>
+    call(GROQ_URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -222,36 +243,25 @@ export const createAsk = ({ key, call = fetch, allow = createLimiter(), sleep = 
         reasoning_effort: "medium",
         include_reasoning: false,
         temperature: 0.3,
-        // Groq sets this much aside for every question, so keep it close to what
-        // an answer really needs.
-        max_completion_tokens: 900,
+        // Groq sets this much aside for every question, so it is a balance: too
+        // much makes the AI busy sooner, too little (900) cut some answers off.
+        max_completion_tokens: 1300,
       }),
-    }), spare ? MODELS.slice(1) : MODELS, sleep);
+    });
 
-    if (response.status === 429) {
-      const wait = Number(response.headers.get("retry-after"));
-      return reply(wait > 120 ? "used_up" : "busy", 503);
-    }
-    if (!response.ok) {
-      // Never log the question or the key.
-      console.error("ask: the AI provider answered with", response.status);
-      return reply("unavailable", 503);
-    }
+  const { answer: result, problem } = await askPatiently(callModel, spare ? MODELS.slice(1) : MODELS, sleep);
+  if (problem) return reply(problem, 503);
 
-    const data = await response.json();
-    const { status, answer, link } = JSON.parse(data.choices[0].message.content);
-    const text = typeof answer === "string" ? tidy(answer) : "";
-    const safe = isSafeAnswer(text);
-    if (status === "chat" || status === "off_topic") {
-      return reply(status, 200, safe && text.length <= MAX_SMALL_TALK ? { answer: text } : {});
-    }
-    if (status !== "answered" || !safe) {
-      const kind = status === "unknown" && safe && text.length <= MAX_SMALL_TALK;
-      return reply("unknown", 200, { link: "contact", ...(kind && { answer: text.includes(EMAIL) ? text : `${text} ${CONTACT}` }) });
-    }
-    return reply("answered", 200, { answer: text, link: LINKS.includes(link) ? link : "none" });
-  } catch (error) {
-    console.error("ask: no usable answer,", error.name);
-    return reply("unavailable", 503);
+  const { status, answer, link } = result;
+  const text = typeof answer === "string" ? tidy(answer) : "";
+  const safe = isSafeAnswer(text);
+  if (status === "chat" || status === "off_topic") {
+    return reply(status, 200, safe && text.length <= MAX_SMALL_TALK ? { answer: text } : {});
   }
+  const facts = status === "answered" && safe ? onTopic(asked.question, text) : "";
+  if (!facts) {
+    const kind = status === "unknown" && safe && text.length <= MAX_SMALL_TALK;
+    return reply("unknown", 200, { link: "contact", ...(kind && { answer: text.includes(EMAIL) ? text : `${text} ${CONTACT}` }) });
+  }
+  return reply("answered", 200, { answer: facts, link: LINKS.includes(link) ? link : "none" });
 };
