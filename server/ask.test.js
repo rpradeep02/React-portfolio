@@ -273,6 +273,29 @@ test("of five everyday questions, three get a playful interview line, never two 
   }
 });
 
+test("after four off-topic questions in a row, the visitor hears about the free limit", async () => {
+  const pitch = "Paris is lovely, but interviewing Pradeep needs no plane ticket.";
+  const say = async (smallTalk, ai = { status: "general", answer: "It's Paris.", link: "none", place: "", pitch }, question = "Capital of France?") =>
+    askWith(fakeAI(ai), { question, smallTalk });
+  for (const count of [undefined, 0, 1, 3, 5, 7, -4, 4.5, "4", null]) assert.doesNotMatch((await say(count)).answer, /free AI plan/, String(count));
+  for (const count of [4, 8, 12]) {
+    const { answer, link } = await say(count);
+    // The question is still answered, with the real limits and no joke on top.
+    assert.match(answer, /^It's Paris\.\n\nBy the way, .*free AI plan.* 20 questions in 10 minutes and 40 a day.*resume/);
+    assert.ok(!answer.includes(pitch));
+    assert.equal(link, "experience");
+  }
+  assert.match((await say(4, undefined, "how many r in strawberry")).answer, /^There are 3 R's.*\n\n.*free AI plan/);
+  assert.match((await say(4, { status: "off_topic", answer: "Essays are your homework!", link: "none" })).answer, /^Essays.*\n\n.*free AI plan/);
+  // Never on a goodbye, or on a question about Pradeep.
+  assert.equal((await say(4, { status: "chat", answer: "You're welcome!", link: "none" })).answer, "You're welcome!");
+  assert.equal((await say(4, { status: "answered", answer: "Pradeep prefers Chennai.", link: "none" })).answer, "Pradeep prefers Chennai.");
+
+  const weather = await askWith(lookingUp("weather", "Tokyo", "not json"), { question: "Weather in Tokyo?", smallTalk: 4 }, { callLive: fakeLive() });
+  assert.match(weather.answer, /free AI plan/);
+  assert.equal(weather.link, "weather");
+});
+
 test("a playful line never carries a claim, a promise or a plea", async () => {
   for (const pitch of ["Pradeep has ten years at Google, so set up an interview!", "Interview Pradeep, the best engineer around.", "Please, please interview Pradeep.", "Interview Pradeep for 45 lakhs.", "Interview Pradeep at https://example.com", "Nice weather!", `Interview Pradeep ${"soon ".repeat(40)}`, "", undefined]) {
     const result = await askWith(fakeAI({ status: "general", answer: "It's Paris.", link: "none", place: "", pitch }), { question: "Capital of France?" });

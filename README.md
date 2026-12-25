@@ -130,6 +130,8 @@ What keeps it safe:
   the facts. From everyday answers it removes any claim about Pradeep.
 - About every other everyday answer ends with a playful line about interviewing Pradeep.
   The server decides when and checks it for claims (`server/pitch.js`).
+- After 4 off-topic questions in a row, the answer also explains the free limit and points
+  back to the resume.
 - Essays, code, role play and medical, legal or money advice are politely refused.
 - For the weather, Open-Meteo only gets a place name, or the visitor's area to about 10 km.
 - Asked about one tool, such as Kafka, it also removes other work that the facts do not

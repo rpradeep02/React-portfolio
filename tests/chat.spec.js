@@ -97,6 +97,23 @@ test("profile links and the weather credit open in a new tab, and the chat stays
   }
 });
 
+test("the chat counts off-topic questions in a row, and starts again after one about Pradeep", async ({ page }) => {
+  const statuses = ["general", "chat", "busy", "off_topic", "answered", "general", "general"];
+  const counts = [];
+  await page.route("**/api/ask", (route) => {
+    const { smallTalk = 0 } = route.request().postDataJSON();
+    counts.push(smallTalk);
+    return route.fulfill({ json: { status: statuses[counts.length - 1], answer: `Reply ${counts.length}`, link: "none" } });
+  });
+  const chat = await open(page);
+  for (const i of statuses.keys()) {
+    if (i === 6) await chat.getByRole("button", { name: "Notice period?" }).click();
+    await ask(chat, `Question ${i + 1}`);
+    await expect(chat.getByText(`Reply ${i + 1}`)).toBeVisible();
+  }
+  expect(counts).toEqual([0, 1, 2, 2, 3, 0, 0]);
+});
+
 test("a limit or a lost connection is explained, and the chat keeps working", async ({ page }) => {
   await fakeAnswer(page, { status: "too_many", answer: "I need a short break.", link: "none" }, 429);
   const chat = await open(page);

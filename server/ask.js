@@ -29,6 +29,11 @@ const LIMITS = [
   { ms: DAY, max: 40 },
 ];
 
+// After 4 off-topic questions in a row, and then after every 4 more.
+const SMALL_TALK_ALLOWED = 4;
+const isReminderTurn = (smallTalk) => smallTalk > 0 && smallTalk % SMALL_TALK_ALLOWED === 0;
+const REMINDER = `By the way, this site runs on a free AI plan, so each visitor gets ${LIMITS[0].max} questions in 10 minutes and ${LIMITS[1].max} a day. I'd save the rest for Pradeep's resume. What would you like to know about Pradeep's work or skills?`;
+
 const LINKS = ["skills", "experience", "work", "contact", "resume", "github", "linkedin", "certificate", "none"];
 
 // The AI likes to write these addresses out, and the last check drops them. The
@@ -207,14 +212,15 @@ const readQuestion = async (request) => {
   try {
     const text = await request.text();
     if (text.length > MAX_BODY) return null;
-    const { question, history } = JSON.parse(text);
+    const { question, history, smallTalk } = JSON.parse(text);
     const clean = (value) => (typeof value === "string" ? value.trim() : "");
     if (!clean(question) || clean(question).length > MAX_QUESTION) return null;
     const earlier = (Array.isArray(history) ? history : [])
       .slice(-MAX_HISTORY)
       .map((m) => ({ from: m?.from === "assistant" ? "assistant" : "visitor", text: clean(m?.text).slice(0, MAX_QUESTION) }))
       .filter((m) => m.text);
-    return { question: clean(question), earlier };
+    // Counted by the chat window. A visitor who changes it only changes the reminder.
+    return { question: clean(question), earlier, smallTalk: Number.isInteger(smallTalk) && smallTalk > 0 ? smallTalk : 0 };
   } catch {
     return null;
   }
@@ -288,9 +294,13 @@ export const createAsk = ({ key, call = fetch, callLive = fetch, allow = createL
 
   const here = visitorPlace(request.headers);
   const spelling = spellingIn(asked.question);
-  const mayPitch = isPitchTurn(asked.earlier, MAX_QUESTION);
+  const remind = isReminderTurn(asked.smallTalk);
+  const mayPitch = !remind && isPitchTurn(asked.earlier, MAX_QUESTION);
+  const withReminder = (status, words, link = "none") =>
+    reply(status, 200, { answer: `${words}\n\n${REMINDER}`, link: link === "none" ? "experience" : link });
   // An everyday answer, with its playful line and a way to act on it.
   const everyday = (words, line, link = "none") => {
+    if (remind) return withReminder("general", words, link);
     const pitch = mayPitch && typeof line === "string" ? checkPitch(tidy(line)) : "";
     return reply("general", 200, pitch ? { answer: `${words} ${pitch}`, link: link === "none" ? "contact" : link } : { answer: words, link });
   };
@@ -337,12 +347,14 @@ export const createAsk = ({ key, call = fetch, callLive = fetch, allow = createL
     const words = typeof answer === "string" ? generalAnswer(tidyGeneral(answer)) : "";
     // The question names Pradeep, so every number has to come from the facts.
     if (/pradeep/i.test(asked.question) && !isSafeAnswer(words)) return reply("unknown", 200, { link: "contact" });
-    return words ? everyday(words, result.pitch) : reply("off_topic");
+    return words ? everyday(words, result.pitch) : remind ? withReminder("off_topic", REPLIES.off_topic) : reply("off_topic");
   }
   const text = typeof answer === "string" ? withoutWrongNumbers(asked.question, tidy(answer)) : "";
   const safe = isSafeAnswer(text);
   if (status === "chat" || status === "off_topic") {
-    return reply(status, 200, safe && text.length <= MAX_SMALL_TALK ? { answer: text } : {});
+    const words = safe && text.length <= MAX_SMALL_TALK ? text : REPLIES[status];
+    // Not on "thanks" or "bye": a limit is no way to say goodbye.
+    return remind && status === "off_topic" ? withReminder(status, words) : reply(status, 200, { answer: words });
   }
   if (status === "answered" && !safe && Object.hasOwn(PROFILE, link)) return reply("answered", 200, { answer: PROFILE[link], link });
   const facts = status === "answered" && safe ? onTopic(asked.question, asTeamWork(text)) : "";
