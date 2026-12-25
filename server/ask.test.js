@@ -8,6 +8,7 @@ import { createAsk, createLimiter, isSafeAnswer, MAX_QUESTION } from "./ask.js";
 import { EMAIL, FACTS } from "./facts.js";
 import { countLetter, spellingIn } from "./lookup.js";
 import { asTeamWork, onTopic } from "./onTopic.js";
+import { checkPitch, readyPitch } from "./pitch.js";
 
 const KEY = "test-key-not-real";
 const NOW = Date.parse("2026-12-25T07:35:00Z");
@@ -149,7 +150,7 @@ test("the weather is looked up where the visitor is, roughly, and credited", asy
   const url = new URL(callLive.mock.calls[0].arguments[0]);
   assert.equal(url.host, "api.open-meteo.com");
   assert.deepEqual([url.searchParams.get("latitude"), url.searchParams.get("longitude")], ["13.1", "80.3"]);
-  assert.deepEqual(sentTo(call, 0).site_info, { time_where_the_visitor_is: "Friday 25 December 2026 at 1:05 pm" });
+  assert.deepEqual(sentTo(call, 0).site_info, { pitch: "yes", time_where_the_visitor_is: "Friday 25 December 2026 at 1:05 pm" });
   assert.deepEqual(sentTo(call, 1).looked_up, {
     place: "Chennai",
     now: { sky: "mainly clear", temperature: "29°C (84°F)" },
@@ -169,9 +170,9 @@ test("the time in another city uses that city's clock", async () => {
 });
 
 test("wrong numbers or a failing AI fall back to what the site looked up", async () => {
-  const plain = "It's 29°C (84°F) in Tokyo, Japan right now, mainly clear. Today goes from 25°C (77°F) to 29°C (84°F), with a 40% chance of rain.";
+  const plain = "It's 29°C (84°F) in Tokyo, Japan right now, mainly clear. Today goes from 25°C (77°F) to 29°C (84°F), with a 40% chance of rain. Good weather for a video call with Pradeep, if you ask me.";
   for (const second of [{ status: "general", answer: "It's 12°C in Tokyo.", link: "none", place: "" }, { status: "weather", answer: "", link: "none", place: "Tokyo" }, "not json"]) {
-    const result = await askWith(lookingUp("weather", "Tokyo", second), { question: "Weather in Tokyo?" }, { callLive: fakeLive() });
+    const result = await askWith(lookingUp("weather", "Tokyo", second), { question: "Weather in Tokyo?" }, { callLive: fakeLive(), now: () => NOW + 1000 });
     assert.equal(result.answer, plain);
     assert.equal(result.link, "weather");
   }
@@ -205,7 +206,8 @@ test("the server counts the letters, because AI models often get it wrong", asyn
 
 test("a plain letter question never depends on the AI", async () => {
   const wrong = fakeAI({ status: "off_topic", answer: "There are two R's in strawberry.", link: "none", place: "" });
-  assert.deepEqual(await askWith(wrong, { question: "How many R's are in strawberry?" }), {
+  const history = [{ from: "assistant", text: "Ask Pradeep directly." }];
+  assert.deepEqual(await askWith(wrong, { question: "How many R's are in strawberry?", history }), {
     http: 200, status: "general", answer: "There are 3 R's in \"strawberry\": s-t-R-a-w-b-e-R-R-y.", link: "none",
   });
   assert.equal(wrong.mock.callCount(), 0);
@@ -247,6 +249,38 @@ test("a profile address written out by the AI becomes a button", async () => {
   assert.deepEqual(await say("linkedin"), { http: 200, status: "answered", answer: "Here is Pradeep's LinkedIn.", link: "linkedin" });
   assert.equal((await say("toString")).status, "unknown");
   assert.equal((await say("skills")).status, "unknown");
+});
+
+test("of five everyday questions, three get a playful interview line, never two in a row", async () => {
+  const pitch = "Paris is lovely, but interviewing Pradeep needs no plane ticket.";
+  const history = [];
+  const pitched = [];
+  for (let i = 0; i < 5; i++) {
+    const call = fakeAI({ status: "general", answer: "It's Paris.", link: "none", place: "", pitch });
+    const result = await askWith(call, { question: "Capital of France?", history: history.slice(-4) });
+    // The AI only hears about it when it is time, and cannot add one by itself.
+    assert.equal(sentTo(call, 0).site_info.pitch === "yes", result.answer.includes(pitch));
+    assert.equal(result.link, result.answer.includes(pitch) ? "contact" : "none");
+    pitched.push(result.answer.includes(pitch));
+    history.push({ from: "visitor", text: "Capital of France?" }, { from: "assistant", text: result.answer });
+  }
+  assert.deepEqual(pitched, [true, false, true, false, true]);
+
+  // Right after an answer about Pradeep, or one that was cut, it stays quiet.
+  for (const text of ["Pradeep prefers Chennai.", "Long answer. ".repeat(40)]) {
+    const result = await askWith(fakeAI({ status: "general", answer: "It's Paris.", link: "none", place: "", pitch }), { question: "France?", history: [{ from: "assistant", text }] });
+    assert.equal(result.answer, "It's Paris.");
+  }
+});
+
+test("a playful line never carries a claim, a promise or a plea", async () => {
+  for (const pitch of ["Pradeep has ten years at Google, so set up an interview!", "Interview Pradeep, the best engineer around.", "Please, please interview Pradeep.", "Interview Pradeep for 45 lakhs.", "Interview Pradeep at https://example.com", "Nice weather!", `Interview Pradeep ${"soon ".repeat(40)}`, "", undefined]) {
+    const result = await askWith(fakeAI({ status: "general", answer: "It's Paris.", link: "none", place: "", pitch }), { question: "Capital of France?" });
+    assert.deepEqual([result.answer, result.link], ["It's Paris.", "none"], pitch);
+  }
+  for (const kind of ["weather", "time", "letters"]) {
+    for (let i = 0; i < 3; i++) assert.ok(checkPitch(readyPitch(kind, i * 1000)), `${kind} ${i}`);
+  }
 });
 
 test("an answer with anything invented is dropped", async () => {
