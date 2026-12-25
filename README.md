@@ -122,6 +122,8 @@ What keeps it safe:
 
 - The key stays on the server. The browser never sees it.
 - The server drops any answer with a number, address or link that is not in the facts.
+- Asked about one tool, such as Kafka, it also removes other work that the facts do not
+  connect to that tool (`server/onTopic.js`).
 - Greetings and polite refusals are the AI's own words, but short, and they pass the same
   check. If one fails, visitors see fixed text instead.
 - Each visitor gets 20 questions in 10 minutes and 40 a day. Groq's free plan allows about
@@ -145,7 +147,7 @@ npm run test:ai -- https://the-test-copy.vercel.app "" spare
 The last one checks the smaller model. The second one asks only the questions with those words. Prefer it for a small change: the
 live site shares the same daily limit, so a full run can leave visitors without the AI.
 
-It takes about 8 minutes and uses 28 of the day's 100 questions. One visitor can ask 40 a
+It takes about 8 minutes and uses 29 of the day's 100 questions. One visitor can ask 40 a
 day, so use a fresh test copy each time. Read the answers
 too: a rule can pass while the wording is still wrong.
 
