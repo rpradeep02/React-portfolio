@@ -195,7 +195,13 @@ test("work that does not name the tool is left out of an answer about that tool"
   const pollers = "Pradeep built public pollers that made sync 75% faster for opportunities, accounts and leads.";
   assert.equal(onTopic("what about his work in kafka", `${sync} ${pollers}`), sync);
   assert.equal(onTopic("Kafka?", `Yes, Pradeep has worked with Kafka. ${sync} Another project ran 75% faster.`), `Yes, Pradeep has worked with Kafka. ${sync}`);
-  assert.equal(onTopic("Kafka?", "Pradeep used Kafka to make public pollers sync 75% faster for accounts and leads."), "");
+  // Nothing true is left: the facts themselves, never "I don't have that information".
+  for (const answer of [pollers, "Pradeep used Kafka to make public pollers sync 75% faster for accounts and leads."]) {
+    assert.equal(onTopic("what about his work in kafka", answer), sync);
+  }
+  assert.equal(onTopic("Has Pradeep used Datadog?", pollers), "Datadog: yes, on the list of tools Pradeep works with.");
+  assert.equal(onTopic("Has Pradeep worked with Kafka?", "Yes, Pradeep has worked with Kafka."), `Yes, Pradeep has worked with Kafka. ${sync}`);
+  assert.equal(onTopic("Does Pradeep know Datadog?", "Yes, Pradeep works with Datadog."), "Yes, Pradeep works with Datadog.");
 
   // Everything else stays as it is.
   const oauth = "Pradeep hardened OAuth sign-in for Salesforce, Dynamics and HubSpot. This removed token-refresh race conditions and cut auth-related failures by 70%.";

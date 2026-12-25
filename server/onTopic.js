@@ -2,7 +2,8 @@ import { FACTS } from "./facts.js";
 
 // Asked about Kafka, the AI likes to add other work from the same job, which
 // reads as if that work used Kafka too. The facts do not say so. This removes
-// those sentences, because telling the AI not to was not enough.
+// those sentences, because telling the AI not to was not enough. If too little is
+// left, it uses the facts themselves.
 
 const lines = FACTS.split("\n");
 const listed = (label) =>
@@ -31,12 +32,16 @@ export const onTopic = (question, answer) => {
   const asked = TOOLS.filter((tool) => names(question, tool));
   if (!asked.length) return answer;
   const aboutIt = (line) => asked.some((tool) => names(line, tool));
-  const allowed = WORK.filter(aboutIt).join(" ");
-  return answer
+  const work = WORK.filter(aboutIt).map((line) => line.slice(2));
+  const allowed = work.join(" ");
+  const kept = answer
     .split(/(?<=[.!?])\s+(?=[A-Z])/)
     .filter((sentence) => {
       const source = sourceOf(sentence);
       return (!source || aboutIt(source)) && percentsIn(sentence).every((n) => percentsIn(allowed).includes(n));
     })
     .join(" ");
+  if (!kept) return work.length ? work.slice(0, 2).join(" ") : `${asked.join(" and ")}: yes, on the list of tools Pradeep works with.`;
+  // A bare "Yes, Pradeep has worked with Kafka." says too little.
+  return /^yes\b/i.test(kept) && kept.length < 60 && work.length ? `${kept} ${work[0]}` : kept;
 };
