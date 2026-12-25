@@ -18,7 +18,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  // "github" shows the name and the reason of a failed test on the pull request.
+  reporter: process.env.CI ? [["list"], ["github"], ["html", { open: "never" }]] : "list",
   use: { baseURL: URL, trace: "retain-on-failure" },
   projects: [
     { name: "iphone-portrait", testIgnore: CHROME, use: iPhone(440, 956) },
