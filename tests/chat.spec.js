@@ -91,6 +91,7 @@ test("a limit or a lost connection is explained, and the chat keeps working", as
   await page.route("**/api/ask", (route) => route.abort());
   await ask(chat, "Two");
   await expect(chat.getByText("I couldn't reach the AI.")).toBeVisible();
+  await expect(chat.getByRole("link", { name: "Contact Pradeep" })).toHaveAttribute("href", "/#contact");
 
   await chat.getByRole("button", { name: "Notice period?" }).click();
   await expect(chat.getByText("Immediate to 15 days.")).toBeVisible();
@@ -117,6 +118,7 @@ test("without a key, the real server function says the AI is not available", asy
   const chat = await open(page);
   await ask(chat, "What does Pradeep do?");
   await expect(chat.getByText("The AI isn't available right now.")).toBeVisible();
+  await expect(chat.getByRole("link", { name: "Contact Pradeep" })).toBeVisible();
 
   expect((await request.get("/api/ask")).status()).toBe(405);
   const elsewhere = await request.post("/api/ask", { data: { question: "Hi" }, headers: { origin: "https://other.test" } });
