@@ -39,6 +39,24 @@ export const spellingIn = (question) => {
   );
 };
 
+// The plain form, such as "How many R's are in strawberry?", is answered here and
+// not by the AI: even with the right count in front of it, it sometimes said two.
+const LETTER_IN_WORD = new RegExp(
+  "\\b(?:how many|count|number of)\\s+(?:times\\s+)?(?:(?:does|do|is|are|the|letters?|of|there)\\s+)*" +
+    "[\"'“‘]?([a-z])[\"'’”]*s?[\"'’”]?\\s+(?:(?:letters?|are|is|there|appears?|occurs?|do|does|you|we|see|find|present|used)\\s+)*(?:in\\s+)?" +
+    "(?:the\\s+)?(?:(?:word|name|spelling|of)\\s+)*[\"'“‘]?([a-z]{3,40})[\"'’”]?(?:\\s+(?:have|has|contain))?\\s*[?.!]*$",
+  "i",
+);
+
+export const countLetter = (question) => {
+  const [, letter, word] = question.match(LETTER_IN_WORD) ?? [];
+  if (!word || NOT_THE_WORD.test(word)) return null;
+  const count = [...word.toLowerCase()].filter((l) => l === letter.toLowerCase()).length;
+  const name = letter.toUpperCase();
+  if (!count) return `There is no ${name} in "${word}".`;
+  return `There ${count === 1 ? "is" : "are"} ${count} ${name}${count === 1 ? "" : "'s"} in "${word}": ${[...word.toLowerCase()].map((l) => (l === letter.toLowerCase() ? name : l)).join("-")}.`;
+};
+
 const isTimezone = (timeZone) => {
   try {
     return Boolean(timeZone && new Intl.DateTimeFormat("en", { timeZone }));

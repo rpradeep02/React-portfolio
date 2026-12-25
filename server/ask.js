@@ -1,5 +1,5 @@
 import { EMAIL, FACTS } from "./facts.js";
-import { lookUp, spellingIn, timeIn, visitorPlace } from "./lookup.js";
+import { countLetter, lookUp, spellingIn, timeIn, visitorPlace } from "./lookup.js";
 import { asTeamWork, onTopic } from "./onTopic.js";
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
@@ -286,6 +286,9 @@ export const createAsk = ({ key, call = fetch, callLive = fetch, allow = createL
   const here = visitorPlace(request.headers);
   const spelling = spellingIn(asked.question);
   const siteInfo = { ...(spelling && { spelling }), [here.knowsTime ? "time_where_the_visitor_is" : "time_in_India"]: timeIn(here.timezone, now()) };
+  const counted = countLetter(asked.question);
+  if (counted) return reply("general", 200, { answer: counted });
+
   const callWith = (lookedUp) => (model) =>
     call(GROQ_URL, {
       method: "POST",

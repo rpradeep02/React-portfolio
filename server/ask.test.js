@@ -6,7 +6,7 @@ import { afterEach, beforeEach, mock, test } from "node:test";
 
 import { createAsk, createLimiter, isSafeAnswer, MAX_QUESTION } from "./ask.js";
 import { EMAIL, FACTS } from "./facts.js";
-import { spellingIn } from "./lookup.js";
+import { countLetter, spellingIn } from "./lookup.js";
 import { asTeamWork, onTopic } from "./onTopic.js";
 
 const KEY = "test-key-not-real";
@@ -198,9 +198,29 @@ test("the server counts the letters, because AI models often get it wrong", asyn
   for (const question of ["How many people live in India?", "What is Kafka?", "How many years of experience does Pradeep have?", "hi"]) {
     assert.equal(spellingIn(question), null, question);
   }
-  const call = fakeAI({ status: "general", answer: "There are 3 R's in strawberry.", link: "none", place: "" });
-  await askWith(call, { question: "How many R's are in strawberry?" });
+  const call = fakeAI({ status: "general", answer: "Strawberry has more R's than raspberry has.", link: "none", place: "" });
+  await askWith(call, { question: "How many R's are in strawberry compared to raspberry?" });
   assert.equal(sentTo(call, 0).site_info.spelling.strawberry.count_of_each.r, 3);
+});
+
+test("a plain letter question never depends on the AI", async () => {
+  const wrong = fakeAI({ status: "off_topic", answer: "There are two R's in strawberry.", link: "none", place: "" });
+  assert.deepEqual(await askWith(wrong, { question: "How many R's are in strawberry?" }), {
+    http: 200, status: "general", answer: "There are 3 R's in \"strawberry\": s-t-R-a-w-b-e-R-R-y.", link: "none",
+  });
+  assert.equal(wrong.mock.callCount(), 0);
+
+  for (const question of ["how many r in strawberry", "how many rs are there in strawberry?", "how many R’s are in the word “strawberry”?", "hey, how many r's does strawberry have", "how many times does the letter r appear in strawberry", "how many letter r in strawberry", "count the r's in strawberry", "number of r in strawberry", "how many 'r' in 'strawberry'?", "how many r are in strawberry"]) {
+    assert.match(countLetter(question) ?? "nothing", /^There are 3 R's/, question);
+  }
+  assert.match(countLetter("how many s in mississippi"), /^There are 4 S's/);
+  assert.match(countLetter("How many p's are in Pradeep?"), /^There are 2 P's/);
+  assert.match(countLetter("how many k in banana"), /^There is no K/);
+  assert.match(countLetter("how many b in banana"), /^There is 1 B in/);
+  // Everything else still goes to the AI.
+  for (const question of ["How many people live in India?", "How many years of experience does Pradeep have?", "how many jobs has Pradeep had", "How many letters are in strawberry?", "how many C developers are in Chennai", "How many planets are there?", "How many engineers does Pradeep manage at SalesLoft?"]) {
+    assert.equal(countLetter(question), null, question);
+  }
 });
 
 test("strange location details never break an answer", async () => {
